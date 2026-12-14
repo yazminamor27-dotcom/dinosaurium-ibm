@@ -1,11 +1,14 @@
 # Dinosaurium IBM
 
-API base en FastAPI (Python).
+Monorepo con:
 
-## Arranque rápido
+- **backend/**: API en FastAPI (Python 3.12)
+- **frontend/**: app web en React + TypeScript + Tailwind (Vite)
+
+## Backend
 
 ```bash
-cd ~/dinosaurium-ibm
+cd backend
 python3.12 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements-dev.txt
@@ -13,27 +16,21 @@ cp .env.example .env   # si aún no existe
 uvicorn app.main:app --reload
 ```
 
-- API: http://127.0.0.1:8000
-- Documentación interactiva: http://127.0.0.1:8000/docs
-- Estado: http://127.0.0.1:8000/status
-- Salud: http://127.0.0.1:8000/health
+- API: http://127.0.0.1:8000 · Docs: http://127.0.0.1:8000/docs
+- `/status` y `/health`
+- Pruebas: `pytest`
 
-## Pruebas
+Para agregar endpoints: crea un archivo en `app/routers/` y regístralo en `app/main.py`.
+
+## Frontend
 
 ```bash
-pytest
+cd frontend
+npm install
+cp .env.example .env   # VITE_API_URL apunta al backend
+npm run dev
 ```
 
-## Estructura
+Abre http://localhost:5173. La página muestra el estado de la API en tiempo real.
 
-```
-app/
-  main.py          # crea la app y registra routers
-  config.py        # configuración desde .env
-  routers/
-    status.py      # /status y /health
-tests/
-  test_status.py
-```
-
-Para agregar endpoints nuevos: crea un archivo en `app/routers/` y regístralo en `app/main.py` con `app.include_router(...)`.
+Si el frontend corre en otra dirección (p. ej. la Raspberry Pi), agrégala a `CORS_ORIGINS` en `backend/.env`.

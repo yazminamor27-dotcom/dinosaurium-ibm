@@ -3,7 +3,7 @@
 > Documento de contexto para retomar el proyecto en cualquier momento (personas o IA).
 > **Regla:** se actualiza cada vez que el proyecto avanza. Agrega una entrada en la *Bitácora* y ajusta las secciones afectadas.
 
-Última actualización: 2026-12-14
+Última actualización: 2026-12-14 (despliegue en Vercel)
 
 ---
 
@@ -21,7 +21,10 @@ Además incluye un **frontend web** para ver y administrar el sistema.
 ## Enlaces
 
 - **Repositorio (público):** https://github.com/yazminamor27-dotcom/dinosaurium-ibm
-- **Frontend publicado:** https://yazminamor27-dotcom.github.io/dinosaurium-ibm/
+- **Frontend (Vercel, principal):** https://dinosaurium-ibm.vercel.app
+- **API (Vercel):** https://dinosaurium-ibm-api.vercel.app · docs: https://dinosaurium-ibm-api.vercel.app/docs
+- **Frontend (GitHub Pages, espejo):** https://yazminamor27-dotcom.github.io/dinosaurium-ibm/
+- **Vercel:** cuenta `yazminamor27` (plan Hobby, entra con GitHub). Proyectos: `dinosaurium-ibm-api` (raíz `backend/`) y `dinosaurium-ibm` (raíz `frontend/`). La app de GitHub de Vercel solo tiene acceso a este repo.
 - **Colaboradores:** yazminamor27-dotcom (dueña), CarlosIsaelRamirezGonzalez (permiso de escritura; invitación enviada 2026-12-14)
 
 ## 2. Arquitectura
@@ -64,10 +67,17 @@ npm run dev                        # http://localhost:5173
 
 ## 4. Despliegue
 
-- **Frontend → GitHub Pages**, automático en cada push a `main` que toque `frontend/` (`.github/workflows/deploy-pages.yml`).
-  - URL de la API publicada: variable de repositorio `API_URL` (Settings → Secrets and variables → Actions → Variables).
-- **Backend → todavía no está publicado.** GitHub Pages solo sirve archivos estáticos; FastAPI necesita un servidor (opciones: Render, Railway, Fly.io, un VPS o la propia red local). Hasta entonces, la página publicada mostrará "API sin conexión".
-- Al publicar el backend: agregar el dominio del frontend a `CORS_ORIGINS` y definir `API_URL` en GitHub.
+Todo se despliega solo al hacer push a `main` (y Vercel crea *previews* para cada PR).
+
+| Qué | Dónde | Cómo |
+|---|---|---|
+| Backend | Vercel, proyecto `dinosaurium-ibm-api` | Preset FastAPI; entrada `backend/index.py`. Variable `ENVIRONMENT=production` |
+| Frontend | Vercel, proyecto `dinosaurium-ibm` | Preset Vite. Variable `VITE_API_URL=https://dinosaurium-ibm-api.vercel.app` |
+| Frontend (espejo) | GitHub Pages | `.github/workflows/deploy-pages.yml`; variable de repo `API_URL` |
+
+- **CORS:** los orígenes permitidos están en `backend/app/config.py` (`cors_origins`) y se pueden sobrescribir con la variable `CORS_ORIGINS`. Si se agrega un dominio nuevo, agregarlo ahí.
+- **Serverless:** en Vercel la API corre como función; `uptime_seconds` se reinicia en cada arranque en frío. No guardar estado en memoria: lo que deba persistir irá a una base de datos.
+- **Plan Hobby:** solo para uso personal / no comercial. Si el proyecto se vuelve comercial, cambiar a Pro.
 
 ## 5. Hardware elegido
 
@@ -88,6 +98,7 @@ Links de compra y análisis: ver la conversación del 2026-12-14 (precios aproxi
 3. **Sin salida de audio nativa:** la Zero no tiene jack; el audio sale por I2S (MAX98357A) o por Bluetooth.
 4. **Python 3.12** para el backend (Python 3.15 aún tiene problemas con algunas librerías).
 5. **GitHub Pages solo hospeda el frontend**, no la API.
+6. **Vercel serverless:** sin procesos en segundo plano ni estado en memoria; límites de tiempo por petición del plan Hobby.
 
 ## 7. Reglas del proyecto
 
@@ -106,7 +117,7 @@ Links de compra y análisis: ver la conversación del 2026-12-14 (precios aproxi
 - [ ] Comprar el hardware (sección 5).
 - [ ] Crear `device/`: programa para la Pi que consulte la API y reproduzca audio (I2S / Bluetooth).
 - [ ] Definir qué hará la API para el dispositivo (endpoints de audio, mensajes, configuración).
-- [ ] Publicar el backend en un servidor y conectar el frontend publicado.
+- [x] Publicar el backend (Vercel) y conectar el frontend publicado.
 - [ ] Guía de instalación en la Raspberry (Raspberry Pi OS Lite, WiFi, audio I2S, servicio systemd).
 - [ ] Medir la autonomía real de la batería con la carga de trabajo final.
 
@@ -119,3 +130,4 @@ Links de compra y análisis: ver la conversación del 2026-12-14 (precios aproxi
 | 2026-12-14 | Hardware investigado y elegido (sección 5). Corrección: PiSugar 3 Plus no es compatible con la Zero. |
 | 2026-12-14 | Se crea `recovery.md`, CI en GitHub Actions y despliegue del frontend a GitHub Pages. |
 | 2026-12-14 | Repo público creado en GitHub, Pages activado y funcionando, invitación a CarlosIsaelRamirezGonzalez. |
+| 2026-12-14 | Cuenta Vercel (Hobby) creada con GitHub. Backend y frontend desplegados en Vercel; CORS para Vercel y Pages. |

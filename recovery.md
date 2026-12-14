@@ -18,6 +18,12 @@ Dispositivo basado en **Raspberry Pi**, portátil y alimentado por **batería**,
 
 Además incluye un **frontend web** para ver y administrar el sistema.
 
+## Enlaces
+
+- **Repositorio (público):** https://github.com/yazminamor27-dotcom/dinosaurium-ibm
+- **Frontend publicado:** https://yazminamor27-dotcom.github.io/dinosaurium-ibm/
+- **Colaboradores:** yazminamor27-dotcom (dueña), CarlosIsaelRamirezGonzalez (permiso de escritura; invitación enviada 2026-12-14)
+
 ## 2. Arquitectura
 
 ```
@@ -89,6 +95,7 @@ Links de compra y análisis: ver la conversación del 2026-12-14 (precios aproxi
 - **Estructura del backend:** cada grupo de endpoints va en `backend/app/routers/` y se registra en `app/main.py`. Toda configuración se lee de `app/config.py` (variables de entorno).
 - **Pruebas:** cada endpoint nuevo lleva su prueba en `backend/tests/`. No se hace merge si el CI falla.
 - **Frontend:** las llamadas a la API van en `frontend/src/api/`; la URL de la API sale de `VITE_API_URL`, nunca escrita a mano.
+- **Repositorio público:** nunca subir datos personales, credenciales ni información de clientes.
 - **Ramas:** `main` es estable. Trabajo nuevo en ramas `feature/...` y se integra con pull request.
 - **Commits:** mensajes en español, claros, en imperativo ("Agregar endpoint de audio").
 - **Idioma:** código e identificadores en inglés; textos para el usuario, documentación y commits en español.
@@ -111,3 +118,4 @@ Links de compra y análisis: ver la conversación del 2026-12-14 (precios aproxi
 | 2026-12-13 | Reorganización en `backend/` y `frontend/` (React + TS + Tailwind). CORS en el backend. |
 | 2026-12-14 | Hardware investigado y elegido (sección 5). Corrección: PiSugar 3 Plus no es compatible con la Zero. |
 | 2026-12-14 | Se crea `recovery.md`, CI en GitHub Actions y despliegue del frontend a GitHub Pages. |
+| 2026-12-14 | Repo público creado en GitHub, Pages activado y funcionando, invitación a CarlosIsaelRamirezGonzalez. |

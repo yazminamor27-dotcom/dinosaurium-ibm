@@ -107,7 +107,7 @@ Links de compra y análisis: ver la conversación del 2026-12-14 (precios aproxi
 - **Pruebas:** cada endpoint nuevo lleva su prueba en `backend/tests/`. No se hace merge si el CI falla.
 - **Frontend:** las llamadas a la API van en `frontend/src/api/`; la URL de la API sale de `VITE_API_URL`, nunca escrita a mano.
 - **Repositorio público:** nunca subir datos personales, credenciales ni información de clientes.
-- **Ramas:** `main` es estable. Trabajo nuevo en ramas `feature/...` y se integra con pull request.
+- **Ramas:** `main` es estable y se publica sola en Vercel y Pages. Los cambios pedidos a Claude se suben directo a `main` (acordado 2026-12-14), siempre con pruebas y build pasando antes del push. Colaboradores: preferir ramas `feature/...` + pull request (Vercel genera preview).
 - **Commits:** mensajes en español, claros, en imperativo ("Agregar endpoint de audio").
 - **Idioma:** código e identificadores en inglés; textos para el usuario, documentación y commits en español.
 - **Este documento:** se actualiza en el mismo commit/PR que introduce el cambio.
@@ -131,3 +131,4 @@ Links de compra y análisis: ver la conversación del 2026-12-14 (precios aproxi
 | 2026-12-14 | Se crea `recovery.md`, CI en GitHub Actions y despliegue del frontend a GitHub Pages. |
 | 2026-12-14 | Repo público creado en GitHub, Pages activado y funcionando, invitación a CarlosIsaelRamirezGonzalez. |
 | 2026-12-14 | Cuenta Vercel (Hobby) creada con GitHub. Backend y frontend desplegados en Vercel; CORS para Vercel y Pages. |
+| 2026-12-14 | Regla: todo cambio pedido se sube a GitHub (`main`) y se despliega automáticamente. |

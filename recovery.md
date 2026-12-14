@@ -1,0 +1,113 @@
+# recovery.md — Dinosaurium IBM
+
+> Documento de contexto para retomar el proyecto en cualquier momento (personas o IA).
+> **Regla:** se actualiza cada vez que el proyecto avanza. Agrega una entrada en la *Bitácora* y ajusta las secciones afectadas.
+
+Última actualización: 2026-12-14
+
+---
+
+## 1. Qué es el proyecto
+
+Dispositivo basado en **Raspberry Pi**, portátil y alimentado por **batería**, que:
+
+- Se conecta a **internet por WiFi**.
+- Tiene **bocina** para reproducir audio.
+- Tiene **Bluetooth**.
+- **Consume la API** de Dinosaurium IBM (este repositorio).
+
+Además incluye un **frontend web** para ver y administrar el sistema.
+
+## 2. Arquitectura
+
+```
+dinosaurium-ibm/
+├── backend/     API FastAPI (Python 3.12)
+├── frontend/    React + TypeScript + Tailwind (Vite)
+├── device/      (pendiente) programa que corre en la Raspberry Pi
+├── .github/     CI (pruebas y build) y despliegue a GitHub Pages
+└── recovery.md  este documento
+```
+
+| Parte | Tecnología | Estado |
+|---|---|---|
+| Backend | FastAPI, Uvicorn, pydantic-settings | Base lista: `/`, `/status`, `/health`, CORS configurable |
+| Frontend | React 19, TypeScript, Tailwind 4, Vite | Pantalla de estado de la API (se refresca cada 5 s) |
+| Dispositivo | Raspberry Pi Zero 2 WH | Hardware por comprar; código pendiente |
+| CI/CD | GitHub Actions | Pruebas del backend y build del frontend; frontend publicado en GitHub Pages |
+
+## 3. Cómo correrlo localmente
+
+**Backend**
+```bash
+cd backend
+python3.12 -m venv .venv && source .venv/bin/activate
+pip install -r requirements-dev.txt
+cp .env.example .env
+uvicorn app.main:app --reload      # http://127.0.0.1:8000/docs
+pytest                             # pruebas
+```
+
+**Frontend**
+```bash
+cd frontend
+npm install
+cp .env.example .env               # VITE_API_URL -> backend
+npm run dev                        # http://localhost:5173
+```
+
+## 4. Despliegue
+
+- **Frontend → GitHub Pages**, automático en cada push a `main` que toque `frontend/` (`.github/workflows/deploy-pages.yml`).
+  - URL de la API publicada: variable de repositorio `API_URL` (Settings → Secrets and variables → Actions → Variables).
+- **Backend → todavía no está publicado.** GitHub Pages solo sirve archivos estáticos; FastAPI necesita un servidor (opciones: Render, Railway, Fly.io, un VPS o la propia red local). Hasta entonces, la página publicada mostrará "API sin conexión".
+- Al publicar el backend: agregar el dominio del frontend a `CORS_ORIGINS` y definir `API_URL` en GitHub.
+
+## 5. Hardware elegido
+
+| Componente | Elección | Notas |
+|---|---|---|
+| Placa | Raspberry Pi Zero 2 WH | WiFi + Bluetooth 4.2, 512 MB RAM, bajo consumo (~0.6 W reposo) |
+| Batería | Waveshare UPS HAT (C), 1000 mAh (alternativa: PiSugar 3, 1200 mAh) | Autonomía realista **3–6 h**. La PiSugar 3 **Plus** 5000 mAh NO es compatible con la Zero |
+| Audio | Amplificador I2S MAX98357A (MakerHawk) + bocina 3 W / 4 Ω (Gikfun EK1725) | El amplificador requiere soldar pines |
+| Almacenamiento | microSD SanDisk Extreme 32 GB | Cuidado con vendedores de memorias falsas |
+| Extras | Jumpers hembra-hembra, cautín, cargador 5 V ≥ 2.5 A | |
+
+Links de compra y análisis: ver la conversación del 2026-12-14 (precios aproximados en MXN, total ~$2,800–3,800).
+
+## 6. Delimitantes (restricciones)
+
+1. **Energía:** el dispositivo debe funcionar con batería, sin estar conectado siempre a la corriente. Priorizar bajo consumo en hardware y software (evitar consultas constantes, usar intervalos razonables, apagar lo que no se use).
+2. **Hardware limitado:** la Pi Zero 2 W tiene 512 MB de RAM: nada de procesamiento pesado (IA local, video) en el dispositivo; eso va en el backend.
+3. **Sin salida de audio nativa:** la Zero no tiene jack; el audio sale por I2S (MAX98357A) o por Bluetooth.
+4. **Python 3.12** para el backend (Python 3.15 aún tiene problemas con algunas librerías).
+5. **GitHub Pages solo hospeda el frontend**, no la API.
+
+## 7. Reglas del proyecto
+
+- **Secretos:** nunca subir archivos `.env`; solo `.env.example` con valores de ejemplo.
+- **Estructura del backend:** cada grupo de endpoints va en `backend/app/routers/` y se registra en `app/main.py`. Toda configuración se lee de `app/config.py` (variables de entorno).
+- **Pruebas:** cada endpoint nuevo lleva su prueba en `backend/tests/`. No se hace merge si el CI falla.
+- **Frontend:** las llamadas a la API van en `frontend/src/api/`; la URL de la API sale de `VITE_API_URL`, nunca escrita a mano.
+- **Ramas:** `main` es estable. Trabajo nuevo en ramas `feature/...` y se integra con pull request.
+- **Commits:** mensajes en español, claros, en imperativo ("Agregar endpoint de audio").
+- **Idioma:** código e identificadores en inglés; textos para el usuario, documentación y commits en español.
+- **Este documento:** se actualiza en el mismo commit/PR que introduce el cambio.
+
+## 8. Pendientes / siguientes pasos
+
+- [ ] Comprar el hardware (sección 5).
+- [ ] Crear `device/`: programa para la Pi que consulte la API y reproduzca audio (I2S / Bluetooth).
+- [ ] Definir qué hará la API para el dispositivo (endpoints de audio, mensajes, configuración).
+- [ ] Publicar el backend en un servidor y conectar el frontend publicado.
+- [ ] Guía de instalación en la Raspberry (Raspberry Pi OS Lite, WiFi, audio I2S, servicio systemd).
+- [ ] Medir la autonomía real de la batería con la carga de trabajo final.
+
+## 9. Bitácora
+
+| Fecha | Cambio |
+|---|---|
+| 2026-12-13 | Proyecto creado: API FastAPI con `/status` y `/health`. |
+| 2026-12-13 | Reorganización en `backend/` y `frontend/` (React + TS + Tailwind). CORS en el backend. |
+| 2026-12-14 | Hardware investigado y elegido (sección 5). Corrección: PiSugar 3 Plus no es compatible con la Zero. |
+| 2026-12-14 | Se crea `recovery.md`, CI en GitHub Actions y despliegue del frontend a GitHub Pages. |

@@ -44,7 +44,7 @@ dinosaurium-ibm/
 | Parte | Tecnología | Estado |
 |---|---|---|
 | Backend | FastAPI, Uvicorn, pydantic-settings | Base lista: `/`, `/status`, `/health`, CORS configurable |
-| Frontend | React 19, TypeScript, Tailwind 4, Vite | **Prototipo del panel para papás con datos ficticios** (`src/data/demo.ts`): Hoy, Alertas, Tendencias, Mensajes, Consejos, Ajustes. Navegación por hash (`#alertas`). Solo Ajustes consulta la API real (`/status`) |
+| Frontend | React 19, TypeScript, Tailwind 4, Vite | **Prototipo del panel para papás con datos ficticios** (`src/data/demo.ts`): Hoy, Alertas, Tendencias, Personas, Mensajes, Consejos, Ajustes. Navegación por hash (`#alertas`, `#personas?p=diego`). Solo Ajustes consulta la API real (`/status`) |
 | Dispositivo | Python 3.11+ (solo stdlib + smbus2), systemd, ALSA | Programa listo: consulta `/status`, sonido en cambios, batería por I2C. Hardware por comprar |
 | CI/CD | GitHub Actions | Pruebas del backend y build del frontend; frontend publicado en GitHub Pages |
 
@@ -131,6 +131,7 @@ Links de compra y análisis: ver la conversación del 2026-12-14 (precios aproxi
 - El dino es transparente con el niño sobre cuándo avisa a los papás.
 - No se guarda audio. El dino solo escucha al presionar el botón.
 - No se diagnostica; se describe y se sugiere ayuda profesional.
+- Personas mencionadas: solo nombre, quién es, cómo/dónde se conocieron y cómo se siente el niño con ella. Sin apellidos, direcciones ni datos de terceros; no sale de la familia; se puede borrar.
 - Los datos del prototipo son ficticios; nunca usar datos de niños reales sin consentimiento y aviso de privacidad.
 
 **Reglas técnicas:**
@@ -158,7 +159,7 @@ Links de compra y análisis: ver la conversación del 2026-12-14 (precios aproxi
 - [ ] Actualizar `device/setup.sh` para micrófono + amplificador (overlay) y agregar el botón al programa.
 - [ ] Decidir edad objetivo, nombre/personalidad del dino y proveedores de voz e IA.
 - [ ] Validar el prototipo del panel con papás reales.
-- [ ] Backend real del panel: base de datos, inicio de sesión de papás, endpoints de resúmenes/alertas/mensajes.
+- [ ] Backend real del panel: base de datos, inicio de sesión de papás, endpoints de resúmenes/alertas/mensajes/personas.
 - [ ] Revisión legal (datos de menores, consentimiento, aviso de privacidad).
 
 ## 9. Bitácora
@@ -174,3 +175,4 @@ Links de compra y análisis: ver la conversación del 2026-12-14 (precios aproxi
 | 2026-12-14 | Regla: todo cambio pedido se sube a GitHub (`main`) y se despliega automáticamente. |
 | 2026-12-14 | Carpeta `device/`: programa de la Raspberry (API, audio I2S/Bluetooth, batería), `setup.sh`, servicio systemd, pruebas y job de CI. |
 | 2026-12-15 | Concepto de producto definido (`docs/concepto.md`). Prototipo del panel para papás con 6 pestañas y datos ficticios. |
+| 2026-12-15 | Nueva pestaña **Personas**: fichas de amigos, maestros, familia, etc. (quién es, cómo y dónde se conocieron, cómo se siente el niño), ligadas desde las alertas. |

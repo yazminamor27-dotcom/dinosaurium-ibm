@@ -4,6 +4,7 @@ import { Today } from './pages/Today'
 import { Alerts } from './pages/Alerts'
 import { Trends } from './pages/Trends'
 import { Messages } from './pages/Messages'
+import { People } from './pages/People'
 import { Tips } from './pages/Tips'
 import { Settings } from './pages/Settings'
 
@@ -11,6 +12,7 @@ const TABS = [
   { id: 'hoy', label: 'Hoy', icon: '🏠' },
   { id: 'alertas', label: 'Alertas', icon: '🔔' },
   { id: 'tendencias', label: 'Tendencias', icon: '📈' },
+  { id: 'personas', label: 'Personas', icon: '🧑‍🤝‍🧑' },
   { id: 'mensajes', label: 'Mensajes', icon: '💬' },
   { id: 'consejos', label: 'Consejos', icon: '💡' },
   { id: 'ajustes', label: 'Ajustes', icon: '⚙️' },
@@ -19,7 +21,7 @@ const TABS = [
 type TabId = (typeof TABS)[number]['id']
 
 const fromHash = (): TabId => {
-  const h = window.location.hash.slice(1)
+  const h = window.location.hash.slice(1).split('?')[0]
   return (TABS.find((t) => t.id === h)?.id ?? 'hoy') as TabId
 }
 
@@ -82,18 +84,19 @@ export default function App() {
           {tab === 'hoy' && <Today goTo={goTo} />}
           {tab === 'alertas' && <Alerts goTo={goTo} />}
           {tab === 'tendencias' && <Trends />}
+          {tab === 'personas' && <People key={window.location.hash} />}
           {tab === 'mensajes' && <Messages />}
           {tab === 'consejos' && <Tips />}
           {tab === 'ajustes' && <Settings />}
         </main>
       </div>
 
-      <nav className="fixed inset-x-0 bottom-0 grid grid-cols-6 border-t border-slate-200 bg-white md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 grid grid-cols-7 border-t border-slate-200 bg-white md:hidden">
         {TABS.map((t) => (
           <a
             key={t.id}
             href={`#${t.id}`}
-            className={`relative flex flex-col items-center py-2 text-[11px] ${tab === t.id ? 'text-indigo-600' : 'text-slate-500'}`}
+            className={`relative flex flex-col items-center py-2 text-[10px] ${tab === t.id ? 'text-indigo-600' : 'text-slate-500'}`}
           >
             <span className="text-lg">{t.icon}</span>
             {t.label}

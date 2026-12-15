@@ -17,7 +17,8 @@ No es un espía: **la confianza del niño es lo que hace que todo funcione.** Si
 5. **Escucha solo cuando el niño quiere** (botón en la pancita). Nunca escucha todo el tiempo.
 6. **Sin grabaciones de voz.** Solo resúmenes de texto, con borrado automático (propuesta: 90 días).
 7. **No reemplaza a los papás.** Anima al niño a hablar con ellos.
-8. **Seguridad infantil:** nunca pide datos personales; enseña que los secretos que hacen sentir mal sí se cuentan.
+8. **Personas con cuidado.** Dino recuerda a las personas que el niño menciona (nombre, quién es, cómo y dónde se conocieron) solo para entenderlo y dar contexto a los papás. No pide apellidos, direcciones ni datos de otras personas; esa información no sale de la familia y se puede borrar. Lo que se registra es **cómo se siente el niño** con cada persona, no un juicio sobre ella.
+9. **Seguridad infantil:** nunca pide datos personales; enseña que los secretos que hacen sentir mal sí se cuentan.
 
 ## Lo que vive el niño
 
@@ -35,6 +36,7 @@ No es un espía: **la confianza del niño es lo que hace que todo funcione.** Si
 | Hoy | Semáforo, ánimo, sueño (según lo que cuenta), resumen y temas del día |
 | Alertas | Nivel, resumen, fecha, sugerencia, si se le avisó al niño, "ya lo atendí" |
 | Tendencias | Ánimo y sueño en 7/14 días, temas recurrentes, tiempo de uso |
+| Personas | Amigos, maestros, familia, actividades y otros que el niño menciona: quién es, cómo se conocieron, dónde se ven, desde cuándo, menciones, cómo se siente con ella (bien / neutral / a observar) y nota de los papás. Los papás pueden agregar personas para dar contexto. Ligadas desde las alertas |
 | Mensajes | Recados para el niño, contexto para Dino, preguntas a Dino |
 | Consejos | Ligados a las alertas activas + generales + emergencias (911) |
 | Ajustes | Perfil, rutinas, tutores y permisos, estado del dispositivo, privacidad (descargar/borrar datos) |
@@ -45,7 +47,7 @@ Prototipo con datos ficticios: https://dinosaurium-ibm.vercel.app
 
 1. El niño aprieta la pancita → la Pi graba mientras habla (micrófono I2S).
 2. El audio va al backend → **voz a texto** → **IA conversacional** con reglas estrictas para niños → **texto a voz** → la Pi lo reproduce.
-3. El backend guarda solo un **resumen** de la conversación con ánimo, temas y posibles señales de riesgo.
+3. El backend guarda solo un **resumen** de la conversación con ánimo, temas, **personas mencionadas** (crea o actualiza su ficha) y posibles señales de riesgo.
 4. Si hay una señal 🔴, notifica de inmediato a los tutores.
 
 Todo esto ocurre en la nube: la Raspberry Pi Zero no tiene capacidad para hacerlo localmente. Cada conversación tiene un costo por uso de esos servicios.

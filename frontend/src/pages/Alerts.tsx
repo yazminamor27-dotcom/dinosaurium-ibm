@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { alerts as initial, child, dino, type AlertLevel } from '../data/demo'
+import { alerts as initial, child, dino, people, type AlertLevel } from '../data/demo'
 import { Card, LevelBadge, fmtDay } from '../components/ui'
 
 export function Alerts({ goTo }: { goTo: (tab: string) => void }) {
@@ -59,6 +59,23 @@ export function Alerts({ goTo }: { goTo: (tab: string) => void }) {
             <span className="font-medium">Sugerencia: </span>
             {a.suggestion}
           </div>
+          {a.people && a.people.length > 0 && (
+            <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+              <span className="text-slate-500">Personas relacionadas:</span>
+              {a.people.map((id) => {
+                const p = people.find((x) => x.id === id)
+                return p ? (
+                  <button
+                    key={id}
+                    onClick={() => goTo(`personas?p=${id}`)}
+                    className="rounded-full bg-slate-100 px-2.5 py-0.5 text-slate-700 hover:bg-slate-200"
+                  >
+                    {p.name} · {p.role}
+                  </button>
+                ) : null
+              })}
+            </div>
+          )}
           {a.told && (
             <p className="mt-2 text-xs text-slate-500">
               💬 {dino.name} le dijo a {child.name} que les contaría esto para que puedan ayudarla.

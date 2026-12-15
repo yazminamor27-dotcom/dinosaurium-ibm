@@ -19,6 +19,7 @@ export interface Alert {
   date: Date
   suggestion: string
   told: boolean // si el dino le dijo al niño que avisaría
+  people?: string[] // ids de personas relacionadas
   resolved: boolean
 }
 
@@ -35,7 +36,6 @@ export const child = {
   age: 8,
   grade: '3º de primaria',
   likes: ['dibujar', 'los gatos', 'la pizza', 'nadar'],
-  people: ['Mamá', 'Papá', 'Abuela Lupe', 'Valeria (mejor amiga)', 'Michi (gato)'],
 }
 
 export const dino = {
@@ -83,6 +83,7 @@ export const alerts: Alert[] = [
     suggestion:
       'Busquen un momento tranquilo para preguntarle por el recreo sin presionarla. Consideren hablar con su maestra.',
     told: true,
+    people: ['diego', 'mateo', 'valeria'],
     resolved: false,
   },
   {
@@ -152,8 +153,152 @@ export const principles = [
   { title: 'Honesto con el niño', body: 'Dino le explica que, si algo lo lastima o está en peligro, pedirá ayuda a sus papás, y se lo dice antes de avisar.' },
   { title: 'Escucha solo cuando el niño quiere', body: 'Se activa al apretarle la pancita. No escucha todo el tiempo.' },
   { title: 'Sin grabaciones', body: 'No se guarda audio. Los resúmenes se borran automáticamente después de 90 días.' },
+  { title: 'Personas con cuidado', body: 'Dino recuerda a las personas que el niño menciona solo para entenderlo mejor. No pide apellidos ni direcciones y esa información no sale de la familia.' },
   { title: 'No diagnostica', body: 'Describe lo que observa y sugiere apoyo profesional cuando hace falta.' },
 ]
 
 export const moodLabel = (m: number) => ['', 'Muy mal', 'Mal', 'Regular', 'Bien', 'Muy bien'][Math.round(m)] ?? ''
 export const moodEmoji = (m: number) => ['', '😢', '🙁', '😐', '🙂', '😄'][Math.round(m)] ?? ''
+
+// ---------- Personas que el niño menciona ----------
+
+export type Relation = 'amistad' | 'escuela' | 'familia' | 'actividades' | 'otros'
+export type Feeling = 'positive' | 'neutral' | 'watch'
+
+export interface Person {
+  id: string
+  name: string
+  relation: Relation
+  role: string // "Mejor amiga", "Maestra de 3º", ...
+  description: string // quién es, en palabras del dino
+  howMet: string // cómo se conocieron
+  where: string // dónde se ven
+  since: string // desde cuándo la menciona
+  lastMention: string
+  mentions: number // veces mencionada en los últimos 30 días
+  feeling: Feeling // cómo se siente el niño con esta persona
+  parentNote?: string // nota agregada por los papás
+  addedByParent?: boolean
+}
+
+export const RELATIONS: Record<Relation, { label: string; icon: string }> = {
+  amistad: { label: 'Amistades', icon: '🤝' },
+  escuela: { label: 'Escuela', icon: '🏫' },
+  familia: { label: 'Familia', icon: '🏠' },
+  actividades: { label: 'Actividades', icon: '🏊' },
+  otros: { label: 'Otros', icon: '✨' },
+}
+
+export const FEELINGS: Record<Feeling, { label: string; icon: string; cls: string }> = {
+  positive: { label: 'Se siente bien', icon: '●', cls: 'bg-emerald-50 text-emerald-700 ring-emerald-200' },
+  neutral: { label: 'Neutral', icon: '◆', cls: 'bg-slate-100 text-slate-600 ring-slate-200' },
+  watch: { label: 'A observar', icon: '▲', cls: 'bg-amber-50 text-amber-800 ring-amber-200' },
+}
+
+export const people: Person[] = [
+  {
+    id: 'valeria',
+    name: 'Valeria',
+    relation: 'amistad',
+    role: 'Mejor amiga',
+    description: 'Su mejor amiga. Juegan juntas en el recreo y a veces dibujan en casa de Valeria. La defendió cuando se burlaron de sus lentes.',
+    howMet: 'Se conocieron en el kínder y desde entonces van en el mismo salón.',
+    where: 'Escuela y casa de Valeria',
+    since: 'Desde que empezó a usar a Dino',
+    lastMention: 'hoy',
+    mentions: 9,
+    feeling: 'positive',
+  },
+  {
+    id: 'carmen',
+    name: 'Maestra Carmen',
+    relation: 'escuela',
+    role: 'Maestra de 3º',
+    description: 'Su maestra de grupo. Sofía dice que es "estricta pero buena". Cambió los equipos de trabajo hace unos días.',
+    howMet: 'Es su maestra desde agosto.',
+    where: 'Escuela',
+    since: 'hace 2 semanas',
+    lastMention: 'ayer',
+    mentions: 4,
+    feeling: 'positive',
+    parentNote: 'Ya hablamos con ella sobre lo del recreo (15 dic).',
+  },
+  {
+    id: 'diego',
+    name: 'Diego',
+    relation: 'escuela',
+    role: 'Compañero de salón',
+    description: 'Compañero del salón. Sofía contó que se burla de sus lentes en el recreo junto con Mateo.',
+    howMet: 'Va en su salón este año.',
+    where: 'Escuela (recreo)',
+    since: 'hace 10 días',
+    lastMention: 'hace 3 días',
+    mentions: 3,
+    feeling: 'watch',
+  },
+  {
+    id: 'mateo',
+    name: 'Mateo',
+    relation: 'escuela',
+    role: 'Compañero de salón',
+    description: 'Amigo de Diego. Sofía lo mencionó dos veces junto con las burlas del recreo.',
+    howMet: 'Va en su salón este año.',
+    where: 'Escuela (recreo)',
+    since: 'hace 10 días',
+    lastMention: 'hace 5 días',
+    mentions: 2,
+    feeling: 'watch',
+  },
+  {
+    id: 'lupe',
+    name: 'Abuela Lupe',
+    relation: 'familia',
+    role: 'Abuela',
+    description: 'Su abuela. Le encanta pasar los fines de semana con ella; hicieron galletas juntas.',
+    howMet: 'Familia.',
+    where: 'Casa de la abuela',
+    since: 'Desde que empezó a usar a Dino',
+    lastMention: 'hace 8 días',
+    mentions: 3,
+    feeling: 'positive',
+  },
+  {
+    id: 'ana',
+    name: 'Coach Ana',
+    relation: 'actividades',
+    role: 'Entrenadora de natación',
+    description: 'Su entrenadora. Sofía la admira; le enseñó a nadar sin flotadores.',
+    howMet: 'La conoció al entrar a clases de natación este año.',
+    where: 'Club deportivo',
+    since: 'hace 2 semanas',
+    lastMention: 'hoy',
+    mentions: 3,
+    feeling: 'positive',
+  },
+  {
+    id: 'emilio',
+    name: 'Emilio',
+    relation: 'otros',
+    role: 'Vecino',
+    description: 'Niño del edificio. Juegan a veces en el parque los fines de semana.',
+    howMet: 'Se conocieron jugando en el parque.',
+    where: 'Parque de la colonia',
+    since: 'hace 9 días',
+    lastMention: 'hace 9 días',
+    mentions: 1,
+    feeling: 'neutral',
+  },
+  {
+    id: 'michi',
+    name: 'Michi',
+    relation: 'familia',
+    role: 'Su gato',
+    description: 'Su gato. Lo dibuja seguido y le cuenta a Dino lo que hace.',
+    howMet: 'Lo adoptaron hace un año.',
+    where: 'Casa',
+    since: 'Desde que empezó a usar a Dino',
+    lastMention: 'hace 2 días',
+    mentions: 5,
+    feeling: 'positive',
+  },
+]

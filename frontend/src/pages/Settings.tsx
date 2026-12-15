@@ -47,12 +47,9 @@ export function Settings() {
               <Pill key={l}>{l}</Pill>
             ))}
           </div>
-          <div className="mt-3 text-xs text-slate-500">Personas importantes</div>
-          <div className="mt-1 flex flex-wrap gap-2">
-            {child.people.map((l) => (
-              <Pill key={l}>{l}</Pill>
-            ))}
-          </div>
+          <a href="#personas" className="mt-3 inline-block text-sm font-medium text-indigo-600 hover:underline">
+            Ver las personas importantes para {child.name} →
+          </a>
         </Card>
 
         <Card title={`${dino.name} (el dispositivo)`}>

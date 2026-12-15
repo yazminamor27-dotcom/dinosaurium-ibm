@@ -109,7 +109,9 @@ Todo se despliega solo al hacer push a `main` (y Vercel crea *previews* para cad
 | Batería | Waveshare UPS HAT (C), 1000 mAh (alternativa: PiSugar 3, 1200 mAh) | Autonomía realista **3–6 h**. La PiSugar 3 **Plus** 5000 mAh NO es compatible con la Zero |
 | Audio | Amplificador I2S MAX98357A (MakerHawk) + bocina 3 W / 4 Ω (Gikfun EK1725) | El amplificador requiere soldar pines |
 | Almacenamiento | microSD SanDisk Extreme 32 GB | Cuidado con vendedores de memorias falsas |
-| Extras | Jumpers hembra-hembra, cautín, cargador 5 V ≥ 2.5 A | |
+| Micrófono | INMP441 I2S (AITRIP, paquete de 3 con cables hembra-hembra) | Comparte BCLK (GPIO18) y LRC (GPIO19) con el amplificador; SD→GPIO20 (pin 38), L/R→GND, VDD→3.3 V (pin 1). Para usar micrófono y amplificador a la vez se suele usar `dtoverlay=googlevoicehat-soundcard` (por validar en la Pi real) |
+| Botón (pancita) | Módulo de botón 12×12 mm con salida digital | Propuesta: GPIO17 (pin 11). Solo se escucha mientras se presiona |
+| Extras | Jumpers hembra-hembra, mini protoboard (para compartir pines BCLK/LRC), cautín, cargador 5 V ≥ 2.5 A | |
 
 Links de compra y análisis: ver la conversación del 2026-12-14 (precios aproximados en MXN, total ~$2,800–3,800).
 
@@ -152,7 +154,8 @@ Links de compra y análisis: ver la conversación del 2026-12-14 (precios aproxi
 - [x] Guía de instalación en la Raspberry (`device/README.md` + `setup.sh`).
 - [ ] Probar `setup.sh` y el audio en la Raspberry real cuando llegue el hardware.
 - [ ] Medir la autonomía real de la batería con la carga de trabajo final.
-- [ ] Comprar micrófono I2S (INMP441) y botón (faltan en la lista de hardware).
+- [ ] Comprar micrófono I2S (INMP441) y botón (links elegidos el 2026-12-15).
+- [ ] Actualizar `device/setup.sh` para micrófono + amplificador (overlay) y agregar el botón al programa.
 - [ ] Decidir edad objetivo, nombre/personalidad del dino y proveedores de voz e IA.
 - [ ] Validar el prototipo del panel con papás reales.
 - [ ] Backend real del panel: base de datos, inicio de sesión de papás, endpoints de resúmenes/alertas/mensajes.

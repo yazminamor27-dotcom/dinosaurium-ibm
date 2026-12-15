@@ -1,0 +1,15 @@
+[Unit]
+Description=Dinosaurium IBM - programa del dispositivo
+After=network-online.target sound.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pi
+WorkingDirectory=/home/pi/dinosaurium-ibm/device
+ExecStart=/home/pi/dinosaurium-ibm/device/.venv/bin/python -m dinodevice
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

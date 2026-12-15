@@ -33,7 +33,7 @@ Además incluye un **frontend web** para ver y administrar el sistema.
 dinosaurium-ibm/
 ├── backend/     API FastAPI (Python 3.12)
 ├── frontend/    React + TypeScript + Tailwind (Vite)
-├── device/      (pendiente) programa que corre en la Raspberry Pi
+├── device/      programa que corre en la Raspberry Pi (Python, systemd)
 ├── .github/     CI (pruebas y build) y despliegue a GitHub Pages
 └── recovery.md  este documento
 ```
@@ -42,7 +42,7 @@ dinosaurium-ibm/
 |---|---|---|
 | Backend | FastAPI, Uvicorn, pydantic-settings | Base lista: `/`, `/status`, `/health`, CORS configurable |
 | Frontend | React 19, TypeScript, Tailwind 4, Vite | Pantalla de estado de la API (se refresca cada 5 s) |
-| Dispositivo | Raspberry Pi Zero 2 WH | Hardware por comprar; código pendiente |
+| Dispositivo | Python 3.11+ (solo stdlib + smbus2), systemd, ALSA | Programa listo: consulta `/status`, sonido en cambios, batería por I2C. Hardware por comprar |
 | CI/CD | GitHub Actions | Pruebas del backend y build del frontend; frontend publicado en GitHub Pages |
 
 ## 3. Cómo correrlo localmente
@@ -65,6 +65,16 @@ cp .env.example .env               # VITE_API_URL -> backend
 npm run dev                        # http://localhost:5173
 ```
 
+**Dispositivo (en la Mac, para desarrollo)**
+```bash
+cd device
+python3.12 -m venv .venv && source .venv/bin/activate
+pip install -r requirements-dev.txt
+pytest
+python -m dinodevice
+```
+Instalación en la Raspberry: ver `device/README.md` (`bash setup.sh`).
+
 ## 4. Despliegue
 
 Todo se despliega solo al hacer push a `main` (y Vercel crea *previews* para cada PR).
@@ -78,6 +88,15 @@ Todo se despliega solo al hacer push a `main` (y Vercel crea *previews* para cad
 - **CORS:** los orígenes permitidos están en `backend/app/config.py` (`cors_origins`) y se pueden sobrescribir con la variable `CORS_ORIGINS`. Si se agrega un dominio nuevo, agregarlo ahí.
 - **Serverless:** en Vercel la API corre como función; `uptime_seconds` se reinicia en cada arranque en frío. No guardar estado en memoria: lo que deba persistir irá a una base de datos.
 - **Plan Hobby:** solo para uso personal / no comercial. Si el proyecto se vuelve comercial, cambiar a Pro.
+
+### Dispositivo (`device/`)
+
+- Paquete `dinodevice`: `config.py` (variables de entorno / `.env`), `api.py` (cliente HTTP con stdlib), `audio.py` (`aplay`, tonos generados si no hay WAV), `battery.py` (INA219 del UPS HAT (C), I2C 0x43), `main.py` (bucle).
+- Comportamiento: consulta `/status` cada `POLL_INTERVAL` (60 s); suena solo en cambios (en línea/sin conexión); con batería ≤ 20 % avisa una vez y consulta cada 300 s.
+- Se instala con `device/setup.sh`: activa `dtoverlay=max98357a`, apaga el audio interno, activa I2C y registra el servicio `dinosaurium-device` (systemd).
+- Cableado MAX98357A: VIN→pin 2, GND→pin 6, BCLK→pin 12 (GPIO18), LRC→pin 35 (GPIO19), DIN→pin 40 (GPIO21).
+- Bluetooth: `AUDIO_DEVICE=bluealsa` tras emparejar con `bluetoothctl` (gasta más batería).
+- CI prueba `device/` con Python 3.11 (versión de Raspberry Pi OS Bookworm).
 
 ## 5. Hardware elegido
 
@@ -115,10 +134,11 @@ Links de compra y análisis: ver la conversación del 2026-12-14 (precios aproxi
 ## 8. Pendientes / siguientes pasos
 
 - [ ] Comprar el hardware (sección 5).
-- [ ] Crear `device/`: programa para la Pi que consulte la API y reproduzca audio (I2S / Bluetooth).
+- [x] Crear `device/`: programa para la Pi que consulte la API y reproduzca audio (I2S / Bluetooth).
 - [ ] Definir qué hará la API para el dispositivo (endpoints de audio, mensajes, configuración).
 - [x] Publicar el backend (Vercel) y conectar el frontend publicado.
-- [ ] Guía de instalación en la Raspberry (Raspberry Pi OS Lite, WiFi, audio I2S, servicio systemd).
+- [x] Guía de instalación en la Raspberry (`device/README.md` + `setup.sh`).
+- [ ] Probar `setup.sh` y el audio en la Raspberry real cuando llegue el hardware.
 - [ ] Medir la autonomía real de la batería con la carga de trabajo final.
 
 ## 9. Bitácora
@@ -132,3 +152,4 @@ Links de compra y análisis: ver la conversación del 2026-12-14 (precios aproxi
 | 2026-12-14 | Repo público creado en GitHub, Pages activado y funcionando, invitación a CarlosIsaelRamirezGonzalez. |
 | 2026-12-14 | Cuenta Vercel (Hobby) creada con GitHub. Backend y frontend desplegados en Vercel; CORS para Vercel y Pages. |
 | 2026-12-14 | Regla: todo cambio pedido se sube a GitHub (`main`) y se despliega automáticamente. |
+| 2026-12-14 | Carpeta `device/`: programa de la Raspberry (API, audio I2S/Bluetooth, batería), `setup.sh`, servicio systemd, pruebas y job de CI. |

@@ -1,0 +1,2 @@
+# El programa usa solo la librería estándar. smbus2 es para leer la batería por I2C.
+smbus2>=0.4

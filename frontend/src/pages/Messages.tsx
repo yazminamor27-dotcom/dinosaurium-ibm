@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { child, dino } from '../data/demo'
+import { useSettings } from '../data/settings'
 import { Card } from '../components/ui'
 
 type Kind = 'recado' | 'contexto' | 'pregunta'
@@ -12,7 +12,7 @@ interface Msg {
   when: string
 }
 
-const KINDS: Record<Kind, { label: string; help: string; placeholder: string; icon: string }> = {
+const makeKinds = (child: { name: string }, dino: { name: string }): Record<Kind, { label: string; help: string; placeholder: string; icon: string }> => ({
   recado: {
     label: 'Recado para ' + child.name,
     help: `${dino.name} se lo dirá a ${child.name} la próxima vez que platiquen.`,
@@ -31,7 +31,7 @@ const KINDS: Record<Kind, { label: string; help: string; placeholder: string; ic
     placeholder: '¿Cómo la ves con lo del recreo?',
     icon: '❓',
   },
-}
+})
 
 const DEMO_REPLY =
   'En los últimos días Sofía se ha sentido más tranquila. Contó que la maestra cambió los equipos y que Valeria la ha acompañado en el recreo. Todavía menciona a veces que le da pena usar sus lentes. Podría ayudar decirle algo positivo sobre cómo se ve con ellos.'
@@ -42,6 +42,8 @@ const initial: Msg[] = [
 ]
 
 export function Messages() {
+  const { child, dino } = useSettings()
+  const KINDS = makeKinds(child, dino)
   const [kind, setKind] = useState<Kind>('recado')
   const [text, setText] = useState('')
   const [items, setItems] = useState<Msg[]>(initial)

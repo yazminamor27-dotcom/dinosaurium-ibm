@@ -44,7 +44,7 @@ dinosaurium-ibm/
 | Parte | Tecnología | Estado |
 |---|---|---|
 | Backend | FastAPI, Uvicorn, pydantic-settings | Base lista: `/`, `/status`, `/health`, CORS configurable |
-| Frontend | React 19, TypeScript, Tailwind 4, Vite | **Prototipo del panel para papás con datos ficticios** (`src/data/demo.ts`): Hoy, Alertas, Tendencias, Personas, Mensajes, Consejos, Ajustes. Navegación por hash (`#alertas`, `#personas?p=diego`). Solo Ajustes consulta la API real (`/status`) |
+| Frontend | React 19, TypeScript, Tailwind 4, Vite | **Prototipo del panel para papás con datos ficticios** (`src/data/demo.ts`): Hoy, Alertas, Tendencias, Personas, Mensajes, Consejos, Ajustes. Navegación por hash (`#alertas`, `#personas?p=diego`). Solo Ajustes consulta la API real (`/status`). **Ajustes es editable** (perfil, dino, rutinas, tutores) y se guarda en `localStorage` (`src/data/settings.ts`, clave `dinosaurium.settings.v1`); los nombres editados se reflejan en todo el panel |
 | Dispositivo | Python 3.11+ (solo stdlib + smbus2), systemd, ALSA | Programa listo: consulta `/status`, sonido en cambios, batería por I2C. Hardware por comprar |
 | CI/CD | GitHub Actions | Pruebas del backend y build del frontend; frontend publicado en GitHub Pages |
 
@@ -159,7 +159,7 @@ Links de compra y análisis: ver la conversación del 2026-12-14 (precios aproxi
 - [ ] Actualizar `device/setup.sh` para micrófono + amplificador (overlay) y agregar el botón al programa.
 - [ ] Decidir edad objetivo, nombre/personalidad del dino y proveedores de voz e IA.
 - [ ] Validar el prototipo del panel con papás reales.
-- [ ] Backend real del panel: base de datos, inicio de sesión de papás, endpoints de resúmenes/alertas/mensajes/personas.
+- [ ] Backend real del panel: base de datos, inicio de sesión de papás, endpoints de resúmenes/alertas/mensajes/personas/ajustes (reemplazar `localStorage`).
 - [ ] Revisión legal (datos de menores, consentimiento, aviso de privacidad).
 
 ## 9. Bitácora
@@ -176,3 +176,4 @@ Links de compra y análisis: ver la conversación del 2026-12-14 (precios aproxi
 | 2026-12-14 | Carpeta `device/`: programa de la Raspberry (API, audio I2S/Bluetooth, batería), `setup.sh`, servicio systemd, pruebas y job de CI. |
 | 2026-12-15 | Concepto de producto definido (`docs/concepto.md`). Prototipo del panel para papás con 6 pestañas y datos ficticios. |
 | 2026-12-15 | Nueva pestaña **Personas**: fichas de amigos, maestros, familia, etc. (quién es, cómo y dónde se conocieron, cómo se siente el niño), ligadas desde las alertas. |
+| 2026-12-15 | Ajustes editables: perfil del niño, nombre y modo dormir del dino, rutinas y tutores (guardado en el navegador, botón para restablecer). |

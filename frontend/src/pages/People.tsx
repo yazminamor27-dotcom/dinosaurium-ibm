@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
-import { child, dino, FEELINGS, people as initial, RELATIONS, type Feeling, type Person, type Relation } from '../data/demo'
+import { FEELINGS, people as initial, RELATIONS, type Feeling, type Person, type Relation } from '../data/demo'
 import { Card } from '../components/ui'
+import { useSettings } from '../data/settings'
 
 function FeelingBadge({ feeling }: { feeling: Feeling }) {
   const f = FEELINGS[feeling]
@@ -30,6 +31,7 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 }
 
 function PersonCard({ p, onNote, highlight }: { p: Person; onNote: (id: string, note: string) => void; highlight: boolean }) {
+  const { child, dino } = useSettings()
   const [open, setOpen] = useState(highlight)
   const [editing, setEditing] = useState(false)
   const [note, setNote] = useState(p.parentNote ?? '')
@@ -107,6 +109,7 @@ function PersonCard({ p, onNote, highlight }: { p: Person; onNote: (id: string, 
 const EMPTY = { name: '', role: '', relation: 'escuela' as Relation, description: '' }
 
 export function People() {
+  const { child, dino } = useSettings()
   const [items, setItems] = useState<Person[]>(initial)
   const [filter, setFilter] = useState<Relation | 'all' | 'watch'>('all')
   const [query, setQuery] = useState('')
@@ -225,7 +228,7 @@ export function People() {
       {watchCount > 0 && (
         <div className="rounded-2xl bg-amber-50 p-4 text-sm text-amber-900 ring-1 ring-amber-200">
           ▲ {watchCount} {watchCount === 1 ? 'persona está' : 'personas están'} relacionadas con momentos difíciles para{' '}
-          {child.name}. Revisen las alertas antes de sacar conclusiones: es lo que ella siente, no un juicio sobre esas personas.
+          {child.name}. Revisen las alertas antes de sacar conclusiones: es lo que siente, no un juicio sobre esas personas.
         </div>
       )}
 

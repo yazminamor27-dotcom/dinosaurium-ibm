@@ -1,7 +1,9 @@
-import { alerts, child, days, dino, moodEmoji, moodLabel } from '../data/demo'
+import { alerts, days, moodEmoji, moodLabel } from '../data/demo'
+import { useSettings } from '../data/settings'
 import { Card, LevelBadge, Pill } from '../components/ui'
 
 export function Today({ goTo }: { goTo: (tab: string) => void }) {
+  const { child, dino } = useSettings()
   const today = days[days.length - 1]
   const week = days.slice(-7)
   const avg = week.reduce((s, d) => s + d.mood, 0) / week.length

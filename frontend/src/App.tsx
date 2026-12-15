@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { alerts, child, dino } from './data/demo'
+import { alerts } from './data/demo'
+import { useSettings } from './data/settings'
 import { Today } from './pages/Today'
 import { Alerts } from './pages/Alerts'
 import { Trends } from './pages/Trends'
@@ -26,6 +27,7 @@ const fromHash = (): TabId => {
 }
 
 export default function App() {
+  const { child, dino } = useSettings()
   const [tab, setTab] = useState<TabId>(fromHash)
   useEffect(() => {
     const onHash = () => setTab(fromHash())

@@ -1,7 +1,11 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { child, dino, principles } from '../data/demo'
+import { principles } from '../data/demo'
+import { resetSettings, updateSettings, useSettings, type Guardian, type Routine } from '../data/settings'
 import { Card, Pill } from '../components/ui'
 import { getStatus } from '../api/client'
+
+const base = 'rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm focus:border-indigo-500 focus:outline-none'
+const input = `${base} w-full`
 
 function ApiStatus() {
   const [state, setState] = useState<'loading' | 'ok' | 'error'>('loading')
@@ -27,19 +31,95 @@ function Row({ label, value }: { label: string; value: ReactNode }) {
   )
 }
 
-export function Settings() {
+function Labeled({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="space-y-4">
-      <div>
-        <h1 className="text-2xl font-semibold text-slate-900">Ajustes</h1>
-        <p className="text-sm text-slate-500">Perfil, rutinas, el dispositivo y la privacidad.</p>
-      </div>
+    <label className="block">
+      <span className="mb-1 block text-xs text-slate-500">{label}</span>
+      {children}
+    </label>
+  )
+}
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Card title={`Perfil de ${child.name}`}>
+// Tarjeta con modo lectura / edición
+function EditableCard({
+  title,
+  view,
+  edit,
+  onSave,
+  onCancel,
+}: {
+  title: string
+  view: ReactNode
+  edit: ReactNode
+  onSave: () => boolean | void
+  onCancel: () => void
+}) {
+  const [editing, setEditing] = useState(false)
+  return (
+    <Card>
+      <div className="mb-3 flex items-center justify-between">
+        <h2 className="text-sm font-semibold text-slate-500">{title}</h2>
+        {!editing && (
+          <button onClick={() => setEditing(true)} className="text-sm font-medium text-indigo-600 hover:underline">
+            ✎ Editar
+          </button>
+        )}
+      </div>
+      {editing ? (
+        <div className="space-y-3">
+          {edit}
+          <div className="flex justify-end gap-2 pt-1">
+            <button
+              onClick={() => {
+                onCancel()
+                setEditing(false)
+              }}
+              className="rounded-lg px-3 py-1.5 text-sm text-slate-600 ring-1 ring-slate-300 hover:bg-slate-50"
+            >
+              Cancelar
+            </button>
+            <button
+              onClick={() => {
+                if (onSave() !== false) setEditing(false)
+              }}
+              className="rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-500"
+            >
+              Guardar
+            </button>
+          </div>
+        </div>
+      ) : (
+        view
+      )}
+    </Card>
+  )
+}
+
+function ProfileCard() {
+  const { child } = useSettings()
+  const [d, setD] = useState({ ...child, likes: child.likes.join(', ') })
+  const reset = () => setD({ ...child, likes: child.likes.join(', ') })
+  return (
+    <EditableCard
+      title={`Perfil de ${child.name}`}
+      onCancel={reset}
+      onSave={() => {
+        if (!d.name.trim()) return false
+        updateSettings({
+          child: {
+            name: d.name.trim(),
+            age: Math.max(1, Math.min(18, Number(d.age) || child.age)),
+            grade: d.grade.trim(),
+            likes: d.likes.split(',').map((x) => x.trim()).filter(Boolean),
+          },
+        })
+      }}
+      view={
+        <>
           <div className="divide-y divide-slate-100">
+            <Row label="Nombre" value={child.name} />
             <Row label="Edad" value={`${child.age} años`} />
-            <Row label="Escuela" value={child.grade} />
+            <Row label="Escuela" value={child.grade || '—'} />
           </div>
           <div className="mt-3 text-xs text-slate-500">Le gusta</div>
           <div className="mt-1 flex flex-wrap gap-2">
@@ -50,34 +130,234 @@ export function Settings() {
           <a href="#personas" className="mt-3 inline-block text-sm font-medium text-indigo-600 hover:underline">
             Ver las personas importantes para {child.name} →
           </a>
-        </Card>
-
-        <Card title={`${dino.name} (el dispositivo)`}>
-          <div className="divide-y divide-slate-100">
-            <Row label="Batería" value={`${dino.battery} %`} />
-            <Row label="Última conexión" value={dino.lastSeen} />
-            <Row label="Modo dormir" value={dino.bedtime} />
-            <Row label="Servidor" value={<ApiStatus />} />
+        </>
+      }
+      edit={
+        <>
+          <div className="grid grid-cols-3 gap-3">
+            <div className="col-span-2">
+              <Labeled label="Nombre">
+                <input className={input} value={d.name} onChange={(e) => setD({ ...d, name: e.target.value })} />
+              </Labeled>
+            </div>
+            <Labeled label="Edad">
+              <input
+                className={input}
+                type="number"
+                min={1}
+                max={18}
+                value={d.age}
+                onChange={(e) => setD({ ...d, age: Number(e.target.value) })}
+              />
+            </Labeled>
           </div>
-        </Card>
+          <Labeled label="Escuela / grado">
+            <input className={input} value={d.grade} onChange={(e) => setD({ ...d, grade: e.target.value })} />
+          </Labeled>
+          <Labeled label="Le gusta (separado por comas)">
+            <input className={input} value={d.likes} onChange={(e) => setD({ ...d, likes: e.target.value })} />
+          </Labeled>
+        </>
+      }
+    />
+  )
+}
 
-        <Card title="Rutinas">
+function DinoCard() {
+  const { dino } = useSettings()
+  const [d, setD] = useState(dino)
+  return (
+    <EditableCard
+      title={`${dino.name} (el dispositivo)`}
+      onCancel={() => setD(dino)}
+      onSave={() => {
+        if (!d.name.trim()) return false
+        updateSettings({ dino: { ...dino, name: d.name.trim(), sleepFrom: d.sleepFrom, sleepTo: d.sleepTo } })
+      }}
+      view={
+        <div className="divide-y divide-slate-100">
+          <Row label="Nombre" value={dino.name} />
+          <Row label="Modo dormir (no habla)" value={`${dino.sleepFrom} – ${dino.sleepTo}`} />
+          <Row label="Batería" value={`${dino.battery} %`} />
+          <Row label="Última conexión" value={dino.lastSeen} />
+          <Row label="Servidor" value={<ApiStatus />} />
+        </div>
+      }
+      edit={
+        <>
+          <Labeled label="Nombre del dino">
+            <input className={input} value={d.name} onChange={(e) => setD({ ...d, name: e.target.value })} />
+          </Labeled>
+          <div className="grid grid-cols-2 gap-3">
+            <Labeled label="Modo dormir desde">
+              <input className={input} type="time" value={d.sleepFrom} onChange={(e) => setD({ ...d, sleepFrom: e.target.value })} />
+            </Labeled>
+            <Labeled label="hasta">
+              <input className={input} type="time" value={d.sleepTo} onChange={(e) => setD({ ...d, sleepTo: e.target.value })} />
+            </Labeled>
+          </div>
+          <p className="text-xs text-slate-500">La batería y la última conexión las reporta el dispositivo.</p>
+        </>
+      }
+    />
+  )
+}
+
+function RoutinesCard() {
+  const { routines } = useSettings()
+  const [list, setList] = useState<Routine[]>(routines)
+  const set = (id: string, patch: Partial<Routine>) => setList((xs) => xs.map((r) => (r.id === id ? { ...r, ...patch } : r)))
+  const sorted = [...routines].sort((a, b) => a.time.localeCompare(b.time))
+  return (
+    <EditableCard
+      title="Rutinas"
+      onCancel={() => setList(routines)}
+      onSave={() => {
+        const clean = list.filter((r) => r.text.trim() && r.time).map((r) => ({ ...r, text: r.text.trim() }))
+        updateSettings({ routines: clean })
+        setList(clean)
+      }}
+      view={
+        sorted.length ? (
           <ul className="space-y-2 text-sm text-slate-700">
-            <li>☀️ 7:15 · Buenos días y recordatorio de desayunar</li>
-            <li>🪥 20:30 · Lavarse los dientes</li>
-            <li>📖 20:45 · Cuento para dormir</li>
-            <li>🌙 21:00 · Pregunta "¿qué fue lo mejor de hoy?"</li>
+            {sorted.map((r) => (
+              <li key={r.id}>
+                {r.icon} {r.time} · {r.text}
+              </li>
+            ))}
           </ul>
-        </Card>
+        ) : (
+          <p className="text-sm text-slate-500">Sin rutinas.</p>
+        )
+      }
+      edit={
+        <>
+          {list.map((r) => (
+            <div key={r.id} className="grid grid-cols-[2.75rem_8.75rem_minmax(0,1fr)_auto] items-center gap-2">
+              <input
+                className={`${base} w-full px-1 text-center`}
+                value={r.icon}
+                maxLength={4}
+                aria-label="Ícono"
+                onChange={(e) => set(r.id, { icon: e.target.value })}
+              />
+              <input
+                className={`${base} w-full px-1.5`}
+                type="time"
+                value={r.time}
+                aria-label="Hora"
+                onChange={(e) => set(r.id, { time: e.target.value })}
+              />
+              <input className={input} value={r.text} aria-label="Qué hace Dino" onChange={(e) => set(r.id, { text: e.target.value })} />
+              <button
+                onClick={() => setList((xs) => xs.filter((x) => x.id !== r.id))}
+                className="rounded-lg px-2 py-1 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                aria-label="Quitar rutina"
+              >
+                ✕
+              </button>
+            </div>
+          ))}
+          <button
+            onClick={() => setList((xs) => [...xs, { id: `r${Date.now()}`, time: '18:00', icon: '⏰', text: '' }])}
+            className="text-sm font-medium text-indigo-600 hover:underline"
+          >
+            + Agregar rutina
+          </button>
+        </>
+      }
+    />
+  )
+}
 
-        <Card title="Tutores">
-          <div className="divide-y divide-slate-100">
-            <Row label="Mamá" value="Recibe todas las alertas" />
-            <Row label="Papá" value="Recibe todas las alertas" />
-            <Row label="Abuela Lupe" value="Solo alertas urgentes" />
-          </div>
-        </Card>
+function GuardiansCard() {
+  const { guardians } = useSettings()
+  const [list, setList] = useState<Guardian[]>(guardians)
+  const set = (id: string, patch: Partial<Guardian>) => setList((xs) => xs.map((g) => (g.id === id ? { ...g, ...patch } : g)))
+  const label = (a: Guardian['alerts']) => (a === 'all' ? 'Recibe todas las alertas' : 'Solo alertas urgentes')
+  return (
+    <EditableCard
+      title="Tutores"
+      onCancel={() => setList(guardians)}
+      onSave={() => {
+        const clean = list.filter((g) => g.name.trim()).map((g) => ({ ...g, name: g.name.trim() }))
+        if (!clean.length) return false
+        updateSettings({ guardians: clean })
+        setList(clean)
+      }}
+      view={
+        <div className="divide-y divide-slate-100">
+          {guardians.map((g) => (
+            <Row key={g.id} label={g.name} value={label(g.alerts)} />
+          ))}
+        </div>
+      }
+      edit={
+        <>
+          {list.map((g) => (
+            <div key={g.id} className="grid grid-cols-[minmax(0,1fr)_10rem_auto] items-center gap-2">
+              <input className={input} value={g.name} aria-label="Nombre" onChange={(e) => set(g.id, { name: e.target.value })} />
+              <select
+                className={input}
+                value={g.alerts}
+                aria-label="Alertas"
+                onChange={(e) => set(g.id, { alerts: e.target.value as Guardian['alerts'] })}
+              >
+                <option value="all">Todas las alertas</option>
+                <option value="urgent">Solo urgentes</option>
+              </select>
+              <button
+                onClick={() => setList((xs) => xs.filter((x) => x.id !== g.id))}
+                className="rounded-lg px-2 py-1 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                aria-label="Quitar tutor"
+              >
+                ✕
+              </button>
+            </div>
+          ))}
+          <button
+            onClick={() => setList((xs) => [...xs, { id: `g${Date.now()}`, name: '', alerts: 'urgent' }])}
+            className="text-sm font-medium text-indigo-600 hover:underline"
+          >
+            + Agregar tutor
+          </button>
+          <p className="text-xs text-slate-500">Debe haber al menos un tutor.</p>
+        </>
+      }
+    />
+  )
+}
+
+export function Settings() {
+  const [resetKey, setResetKey] = useState(0)
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold text-slate-900">Ajustes</h1>
+          <p className="text-sm text-slate-500">Perfil, rutinas, el dispositivo y la privacidad. Toquen ✎ Editar para cambiar los datos.</p>
+        </div>
+        <button
+          onClick={() => {
+            resetSettings()
+            setResetKey((k) => k + 1)
+          }}
+          className="rounded-lg px-3 py-1.5 text-sm text-slate-600 ring-1 ring-slate-300 hover:bg-white"
+        >
+          Restablecer datos de ejemplo
+        </button>
       </div>
+
+      <div key={resetKey} className="grid gap-4 sm:grid-cols-2">
+        <ProfileCard />
+        <DinoCard />
+        <RoutinesCard />
+        <GuardiansCard />
+      </div>
+
+      <p className="text-xs text-slate-500">
+        En el prototipo los cambios se guardan solo en este navegador. Los resúmenes y alertas de ejemplo no cambian de nombre.
+      </p>
 
       <Card title="Privacidad: las reglas de Dino">
         <ul className="grid gap-3 sm:grid-cols-2">

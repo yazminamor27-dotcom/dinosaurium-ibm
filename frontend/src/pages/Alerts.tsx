@@ -1,8 +1,10 @@
 import { useState } from 'react'
-import { alerts as initial, child, dino, people, type AlertLevel } from '../data/demo'
+import { alerts as initial, people, type AlertLevel } from '../data/demo'
+import { useSettings } from '../data/settings'
 import { Card, LevelBadge, fmtDay } from '../components/ui'
 
 export function Alerts({ goTo }: { goTo: (tab: string) => void }) {
+  const { child, dino } = useSettings()
   const [items, setItems] = useState(initial)
   const [filter, setFilter] = useState<'open' | 'all'>('open')
   const shown = items.filter((a) => filter === 'all' || !a.resolved)
@@ -78,7 +80,7 @@ export function Alerts({ goTo }: { goTo: (tab: string) => void }) {
           )}
           {a.told && (
             <p className="mt-2 text-xs text-slate-500">
-              💬 {dino.name} le dijo a {child.name} que les contaría esto para que puedan ayudarla.
+              💬 {dino.name} le dijo a {child.name} que les contaría esto para que puedan ayudar.
             </p>
           )}
           <div className="mt-3 flex flex-wrap gap-2">

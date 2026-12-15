@@ -3,7 +3,7 @@
 > Documento de contexto para retomar el proyecto en cualquier momento (personas o IA).
 > **Regla:** se actualiza cada vez que el proyecto avanza. Agrega una entrada en la *Bitácora* y ajusta las secciones afectadas.
 
-Última actualización: 2026-12-14 (despliegue en Vercel)
+Última actualización: 2026-12-15
 
 ---
 
@@ -16,7 +16,9 @@ Dispositivo basado en **Raspberry Pi**, portátil y alimentado por **batería**,
 - Tiene **Bluetooth**.
 - **Consume la API** de Dinosaurium IBM (este repositorio).
 
-Además incluye un **frontend web** para ver y administrar el sistema.
+Además incluye un **panel web para los papás**.
+
+**Concepto de producto:** el dinosaurio es el **amigo** del niño (platica, acompaña, cuenta cuentos) y avisa a los papás **solo** cuando nota algo preocupante (acoso, tristeza persistente, problemas sociales/personales, peligro). No es un espía. Detalle completo, principios y decisiones pendientes en **`docs/concepto.md`** (leerlo antes de cambiar el comportamiento del dino o del panel).
 
 ## Enlaces
 
@@ -32,7 +34,8 @@ Además incluye un **frontend web** para ver y administrar el sistema.
 ```
 dinosaurium-ibm/
 ├── backend/     API FastAPI (Python 3.12)
-├── frontend/    React + TypeScript + Tailwind (Vite)
+├── frontend/    React + TypeScript + Tailwind (Vite): panel para papás
+├── docs/        concepto del producto
 ├── device/      programa que corre en la Raspberry Pi (Python, systemd)
 ├── .github/     CI (pruebas y build) y despliegue a GitHub Pages
 └── recovery.md  este documento
@@ -41,7 +44,7 @@ dinosaurium-ibm/
 | Parte | Tecnología | Estado |
 |---|---|---|
 | Backend | FastAPI, Uvicorn, pydantic-settings | Base lista: `/`, `/status`, `/health`, CORS configurable |
-| Frontend | React 19, TypeScript, Tailwind 4, Vite | Pantalla de estado de la API (se refresca cada 5 s) |
+| Frontend | React 19, TypeScript, Tailwind 4, Vite | **Prototipo del panel para papás con datos ficticios** (`src/data/demo.ts`): Hoy, Alertas, Tendencias, Mensajes, Consejos, Ajustes. Navegación por hash (`#alertas`). Solo Ajustes consulta la API real (`/status`) |
 | Dispositivo | Python 3.11+ (solo stdlib + smbus2), systemd, ALSA | Programa listo: consulta `/status`, sonido en cambios, batería por I2C. Hardware por comprar |
 | CI/CD | GitHub Actions | Pruebas del backend y build del frontend; frontend publicado en GitHub Pages |
 
@@ -121,6 +124,15 @@ Links de compra y análisis: ver la conversación del 2026-12-14 (precios aproxi
 
 ## 7. Reglas del proyecto
 
+**Reglas de producto (no negociables, ver `docs/concepto.md`):**
+- Los papás nunca ven conversaciones textuales: solo resúmenes, ánimo y alertas.
+- El dino es transparente con el niño sobre cuándo avisa a los papás.
+- No se guarda audio. El dino solo escucha al presionar el botón.
+- No se diagnostica; se describe y se sugiere ayuda profesional.
+- Los datos del prototipo son ficticios; nunca usar datos de niños reales sin consentimiento y aviso de privacidad.
+
+**Reglas técnicas:**
+
 - **Secretos:** nunca subir archivos `.env`; solo `.env.example` con valores de ejemplo.
 - **Estructura del backend:** cada grupo de endpoints va en `backend/app/routers/` y se registra en `app/main.py`. Toda configuración se lee de `app/config.py` (variables de entorno).
 - **Pruebas:** cada endpoint nuevo lleva su prueba en `backend/tests/`. No se hace merge si el CI falla.
@@ -140,6 +152,11 @@ Links de compra y análisis: ver la conversación del 2026-12-14 (precios aproxi
 - [x] Guía de instalación en la Raspberry (`device/README.md` + `setup.sh`).
 - [ ] Probar `setup.sh` y el audio en la Raspberry real cuando llegue el hardware.
 - [ ] Medir la autonomía real de la batería con la carga de trabajo final.
+- [ ] Comprar micrófono I2S (INMP441) y botón (faltan en la lista de hardware).
+- [ ] Decidir edad objetivo, nombre/personalidad del dino y proveedores de voz e IA.
+- [ ] Validar el prototipo del panel con papás reales.
+- [ ] Backend real del panel: base de datos, inicio de sesión de papás, endpoints de resúmenes/alertas/mensajes.
+- [ ] Revisión legal (datos de menores, consentimiento, aviso de privacidad).
 
 ## 9. Bitácora
 
@@ -153,3 +170,4 @@ Links de compra y análisis: ver la conversación del 2026-12-14 (precios aproxi
 | 2026-12-14 | Cuenta Vercel (Hobby) creada con GitHub. Backend y frontend desplegados en Vercel; CORS para Vercel y Pages. |
 | 2026-12-14 | Regla: todo cambio pedido se sube a GitHub (`main`) y se despliega automáticamente. |
 | 2026-12-14 | Carpeta `device/`: programa de la Raspberry (API, audio I2S/Bluetooth, batería), `setup.sh`, servicio systemd, pruebas y job de CI. |
+| 2026-12-15 | Concepto de producto definido (`docs/concepto.md`). Prototipo del panel para papás con 6 pestañas y datos ficticios. |

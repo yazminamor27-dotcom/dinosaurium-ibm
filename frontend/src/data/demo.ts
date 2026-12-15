@@ -191,7 +191,7 @@ export const RELATIONS: Record<Relation, { label: string; icon: IconName }> = {
 
 export const FEELINGS: Record<Feeling, { label: string; icon: IconName; cls: string }> = {
   positive: { label: 'Se siente bien', icon: 'dotGood', cls: 'bg-emerald-50 text-emerald-700 ring-emerald-200' },
-  neutral: { label: 'Neutral', icon: 'dotNeutral', cls: 'bg-slate-100 text-slate-600 ring-slate-200' },
+  neutral: { label: 'Neutral', icon: 'dotNeutral', cls: 'bg-ink-100 text-ink-600 ring-ink-200' },
   watch: { label: 'A observar', icon: 'dotWarn', cls: 'bg-amber-50 text-amber-800 ring-amber-200' },
 }
 

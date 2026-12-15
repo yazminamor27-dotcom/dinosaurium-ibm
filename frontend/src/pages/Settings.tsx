@@ -1,11 +1,12 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { principles } from '../data/demo'
 import { resetSettings, updateSettings, useSettings, type Guardian, type Routine } from '../data/settings'
-import { Card, Icon, Pill } from '../components/ui'
+import { Button, Card, Icon, PageHeader, Pill } from '../components/ui'
+import { toast } from '../data/toast'
 import { ROUTINE_ICONS, type IconName } from '../icons'
 import { getStatus } from '../api/client'
 
-const base = 'rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm focus:border-indigo-500 focus:outline-none'
+const base = 'min-h-11 rounded-xl border border-ink-300 bg-white px-3 text-base focus:border-brand-500 sm:min-h-10 sm:text-sm'
 const input = `${base} w-full`
 
 function ApiStatus() {
@@ -16,7 +17,7 @@ function ApiStatus() {
       .catch(() => setState('error'))
   }, [])
   const map = {
-    loading: ['bg-slate-100 text-slate-600', 'Revisando servidor…'],
+    loading: ['bg-ink-100 text-ink-600', 'Revisando servidor…'],
     ok: ['bg-emerald-50 text-emerald-700', 'Servidor en línea'],
     error: ['bg-red-50 text-red-700', 'Servidor sin conexión'],
   } as const
@@ -32,8 +33,8 @@ function ApiStatus() {
 function Row({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div className="flex items-center justify-between gap-4 py-2 text-sm">
-      <span className="text-slate-500">{label}</span>
-      <span className="text-right text-slate-900">{value}</span>
+      <span className="text-ink-500">{label}</span>
+      <span className="text-right text-ink-900">{value}</span>
     </div>
   )
 }
@@ -41,7 +42,7 @@ function Row({ label, value }: { label: string; value: ReactNode }) {
 function Labeled({ label, children }: { label: string; children: ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-xs text-slate-500">{label}</span>
+      <span className="mb-1 block text-xs font-semibold text-ink-500">{label}</span>
       {children}
     </label>
   )
@@ -62,41 +63,49 @@ function EditableCard({
   onCancel: () => void
 }) {
   const [editing, setEditing] = useState(false)
+  const [error, setError] = useState(false)
   return (
-    <Card>
-      <div className="mb-3 flex items-center justify-between">
-        <h2 className="text-sm font-semibold text-slate-500">{title}</h2>
-        {!editing && (
-          <button
-            onClick={() => setEditing(true)}
-            className="inline-flex items-center gap-1 text-sm font-medium text-indigo-600 hover:underline"
-          >
-            <Icon name="edit" className="h-4 w-4" />
+    <Card
+      title={title}
+      className={editing ? 'ring-2 ring-brand-400' : ''}
+      action={
+        !editing && (
+          <Button variant="ghost" icon="edit" onClick={() => setEditing(true)} aria-label={`Editar ${title}`} className="-mr-2">
             Editar
-          </button>
-        )}
-      </div>
+          </Button>
+        )
+      }
+    >
       {editing ? (
         <div className="space-y-3">
           {edit}
-          <div className="flex justify-end gap-2 pt-1">
-            <button
+          {error && (
+            <p role="alert" className="text-sm font-semibold text-red-700">
+              Falta un nombre. Escríbanlo para poder guardar.
+            </p>
+          )}
+          <div className="grid grid-cols-2 gap-2 pt-1 sm:flex sm:justify-end">
+            <Button
+              variant="secondary"
               onClick={() => {
                 onCancel()
+                setError(false)
                 setEditing(false)
               }}
-              className="rounded-lg px-3 py-1.5 text-sm text-slate-600 ring-1 ring-slate-300 hover:bg-slate-50"
             >
               Cancelar
-            </button>
-            <button
+            </Button>
+            <Button
+              icon="check"
               onClick={() => {
-                if (onSave() !== false) setEditing(false)
+                if (onSave() === false) return setError(true)
+                setError(false)
+                setEditing(false)
+                toast('Cambios guardados')
               }}
-              className="rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-500"
             >
               Guardar
-            </button>
+            </Button>
           </div>
         </div>
       ) : (
@@ -127,18 +136,18 @@ function ProfileCard() {
       }}
       view={
         <>
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-ink-100">
             <Row label="Nombre" value={child.name} />
             <Row label="Edad" value={`${child.age} años`} />
             <Row label="Escuela" value={child.grade || '—'} />
           </div>
-          <div className="mt-3 text-xs text-slate-500">Le gusta</div>
+          <div className="mt-3 text-xs text-ink-500">Le gusta</div>
           <div className="mt-1 flex flex-wrap gap-2">
             {child.likes.map((l) => (
               <Pill key={l}>{l}</Pill>
             ))}
           </div>
-          <a href="#personas" className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-indigo-600 hover:underline">
+          <a href="#personas" className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-brand-600 hover:underline">
             Ver las personas importantes para {child.name} <Icon name="arrow" className="h-4 w-4" />
           </a>
         </>
@@ -186,7 +195,7 @@ function DinoCard() {
         updateSettings({ dino: { ...dino, name: d.name.trim(), sleepFrom: d.sleepFrom, sleepTo: d.sleepTo } })
       }}
       view={
-        <div className="divide-y divide-slate-100">
+        <div className="divide-y divide-ink-100">
           <Row label="Nombre" value={dino.name} />
           <Row label="Modo dormir (no habla)" value={`${dino.sleepFrom} – ${dino.sleepTo}`} />
           <Row label="Batería" value={`${dino.battery} %`} />
@@ -207,7 +216,7 @@ function DinoCard() {
               <input className={input} type="time" value={d.sleepTo} onChange={(e) => setD({ ...d, sleepTo: e.target.value })} />
             </Labeled>
           </div>
-          <p className="text-xs text-slate-500">La batería y la última conexión las reporta el dispositivo.</p>
+          <p className="text-xs text-ink-500">La batería y la última conexión las reporta el dispositivo.</p>
         </>
       }
     />
@@ -230,24 +239,24 @@ function RoutinesCard() {
       }}
       view={
         sorted.length ? (
-          <ul className="space-y-2 text-sm text-slate-700">
+          <ul className="space-y-2 text-sm text-ink-700">
             {sorted.map((r) => (
               <li key={r.id} className="flex items-center gap-2">
-                <Icon name={r.icon} className="h-4 w-4 text-indigo-500" />
+                <Icon name={r.icon} className="h-4 w-4 text-brand-500" />
                 <span className="tabular-nums">{r.time}</span> · {r.text}
               </li>
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-slate-500">Sin rutinas.</p>
+          <p className="text-sm text-ink-500">Sin rutinas.</p>
         )
       }
       edit={
         <>
           {list.map((r) => (
-            <div key={r.id} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-2 border-b border-slate-100 pb-3">
+            <div key={r.id} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-2 border-b border-ink-100 pb-3">
               <div className="relative">
-                <Icon name={r.icon} className="pointer-events-none absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-indigo-500" />
+                <Icon name={r.icon} className="pointer-events-none absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-brand-500" />
                 <select
                   className={`${base} w-full pl-7 pr-1`}
                   value={r.icon}
@@ -270,7 +279,7 @@ function RoutinesCard() {
               />
               <button
                 onClick={() => setList((xs) => xs.filter((x) => x.id !== r.id))}
-                className="rounded-lg px-2 py-1 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                className="grid h-11 w-11 place-items-center rounded-xl text-ink-400 hover:bg-red-50 hover:text-red-600 sm:h-10 sm:w-10"
                 aria-label="Quitar rutina"
               >
                 <Icon name="close" className="h-4 w-4" />
@@ -284,12 +293,14 @@ function RoutinesCard() {
               />
             </div>
           ))}
-          <button
+          <Button
+            variant="ghost"
+            icon="plus"
+            className="-ml-2"
             onClick={() => setList((xs) => [...xs, { id: `r${Date.now()}`, time: '18:00', icon: 'alarm', text: '' }])}
-            className="text-sm font-medium text-indigo-600 hover:underline"
           >
-            + Agregar rutina
-          </button>
+            Agregar rutina
+          </Button>
         </>
       }
     />
@@ -312,7 +323,7 @@ function GuardiansCard() {
         setList(clean)
       }}
       view={
-        <div className="divide-y divide-slate-100">
+        <div className="divide-y divide-ink-100">
           {guardians.map((g) => (
             <Row key={g.id} label={g.name} value={label(g.alerts)} />
           ))}
@@ -334,20 +345,22 @@ function GuardiansCard() {
               </select>
               <button
                 onClick={() => setList((xs) => xs.filter((x) => x.id !== g.id))}
-                className="rounded-lg px-2 py-1 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                className="grid h-11 w-11 place-items-center rounded-xl text-ink-400 hover:bg-red-50 hover:text-red-600 sm:h-10 sm:w-10"
                 aria-label="Quitar tutor"
               >
                 <Icon name="close" className="h-4 w-4" />
               </button>
             </div>
           ))}
-          <button
+          <Button
+            variant="ghost"
+            icon="plus"
+            className="-ml-2"
             onClick={() => setList((xs) => [...xs, { id: `g${Date.now()}`, name: '', alerts: 'urgent' }])}
-            className="text-sm font-medium text-indigo-600 hover:underline"
           >
-            + Agregar tutor
-          </button>
-          <p className="text-xs text-slate-500">Debe haber al menos un tutor.</p>
+            Agregar tutor
+          </Button>
+          <p className="text-xs text-ink-500">Debe haber al menos un tutor.</p>
         </>
       }
     />
@@ -355,54 +368,53 @@ function GuardiansCard() {
 }
 
 export function Settings() {
+  const { dino } = useSettings()
   const [resetKey, setResetKey] = useState(0)
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold text-slate-900">Ajustes</h1>
-          <p className="text-sm text-slate-500">Perfil, rutinas, el dispositivo y la privacidad. Toquen Editar para cambiar los datos.</p>
-        </div>
-        <button
-          onClick={() => {
-            resetSettings()
-            setResetKey((k) => k + 1)
-          }}
-          className="rounded-lg px-3 py-1.5 text-sm text-slate-600 ring-1 ring-slate-300 hover:bg-white"
-        >
-          Restablecer datos de ejemplo
-        </button>
-      </div>
+    <div className="space-y-5">
+      <PageHeader
+        title="Ajustes"
+        actions={
+          <Button
+            variant="secondary"
+            onClick={() => {
+              resetSettings()
+              setResetKey((k) => k + 1)
+              toast('Se restablecieron los datos de ejemplo')
+            }}
+          >
+            Restablecer datos de ejemplo
+          </Button>
+        }
+      >
+        Perfil, rutinas, el dispositivo y la privacidad. Toquen Editar en cada sección para cambiar los datos.
+      </PageHeader>
 
-      <div key={resetKey} className="grid gap-4 sm:grid-cols-2">
+      <div key={resetKey} className="grid items-start gap-4 xl:grid-cols-2">
         <ProfileCard />
         <DinoCard />
         <RoutinesCard />
         <GuardiansCard />
       </div>
 
-      <p className="text-xs text-slate-500">
+      <p className="max-w-prose text-sm text-ink-500">
         En el prototipo los cambios se guardan solo en este navegador. Los resúmenes y alertas de ejemplo no cambian de nombre.
       </p>
 
-      <Card title="Privacidad: las reglas de Dino">
+      <Card title={`Privacidad: las reglas de ${dino.name}`}>
         <ul className="grid gap-3 sm:grid-cols-2">
           {principles.map((p) => (
-            <li key={p.title} className="rounded-xl bg-slate-50 p-3">
-              <div className="text-sm font-medium text-slate-900">{p.title}</div>
-              <div className="text-sm text-slate-600">{p.body}</div>
+            <li key={p.title} className="rounded-xl bg-ink-50 p-3">
+              <div className="text-sm font-bold text-ink-900">{p.title}</div>
+              <div className="text-sm text-ink-600">{p.body}</div>
             </li>
           ))}
         </ul>
-        <div className="mt-4 flex flex-wrap gap-2">
-          <button className="rounded-lg px-3 py-1.5 text-sm text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50">
-            Descargar mis datos
-          </button>
-          <button className="rounded-lg px-3 py-1.5 text-sm text-red-700 ring-1 ring-red-300 hover:bg-red-50">
-            Borrar todos los datos
-          </button>
+        <div className="mt-4 grid gap-2 sm:flex">
+          <Button variant="secondary">Descargar mis datos</Button>
+          <Button variant="danger">Borrar todos los datos</Button>
         </div>
-        <p className="mt-2 text-xs text-slate-500">Botones de ejemplo: en el prototipo no hacen nada.</p>
+        <p className="mt-2 text-xs text-ink-500">Botones de ejemplo: en el prototipo no hacen nada.</p>
       </Card>
     </div>
   )

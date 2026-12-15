@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { days, moodLabel } from '../data/demo'
-import { Card, Pill } from '../components/ui'
+import { Card, PageHeader, Pill, Segmented } from '../components/ui'
 import { ScoreChart } from '../components/ScoreChart'
 
 export function Trends() {
@@ -12,24 +12,23 @@ export function Trends() {
   const minutes = data.reduce((s, d) => s + d.talkMinutes, 0)
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold text-slate-900">Tendencias</h1>
-          <p className="text-sm text-slate-500">Los cambios que pasan poco a poco. Pase el cursor o toque un día para ver el detalle.</p>
-        </div>
-        <div className="inline-flex rounded-lg bg-slate-100 p-1 text-sm">
-          {([7, 14] as const).map((r) => (
-            <button
-              key={r}
-              onClick={() => setRange(r)}
-              className={`rounded-md px-3 py-1 ${range === r ? 'bg-white shadow-sm text-slate-900' : 'text-slate-500'}`}
-            >
-              {r} días
-            </button>
-          ))}
-        </div>
-      </div>
+    <div className="space-y-5">
+      <PageHeader
+        title="Tendencias"
+        actions={
+          <Segmented
+            label="Periodo"
+            value={range}
+            onChange={setRange}
+            options={[
+              { value: 7, label: '7 días' },
+              { value: 14, label: '14 días' },
+            ]}
+          />
+        }
+      >
+        Los cambios que pasan poco a poco. Toquen un día de la gráfica para ver el detalle.
+      </PageHeader>
 
       <Card title="Ánimo">
         <ScoreChart
@@ -48,18 +47,20 @@ export function Trends() {
           <ul className="space-y-2">
             {topics.map(([t, n]) => (
               <li key={t} className="flex items-center gap-3 text-sm">
-                <span className="w-20 text-slate-700">{t}</span>
-                <div className="h-2 flex-1 rounded-full bg-slate-100">
-                  <div className="h-2 rounded-full bg-indigo-600" style={{ width: `${(n / data.length) * 100}%` }} />
+                <span className="w-20 text-ink-700">{t}</span>
+                <div className="h-2 flex-1 rounded-full bg-ink-100">
+                  <div className="h-2 rounded-full bg-brand-600" style={{ width: `${(n / data.length) * 100}%` }} />
                 </div>
-                <span className="w-14 text-right text-slate-500">{n} días</span>
+                <span className="w-14 text-right text-ink-500">{n} días</span>
               </li>
             ))}
           </ul>
         </Card>
-        <Card title="Tiempo con Dino">
-          <div className="text-3xl font-semibold text-slate-900">{minutes} min</div>
-          <p className="text-sm text-slate-500">en {data.length} días · {Math.round(minutes / data.length)} min al día en promedio</p>
+        <Card title="Tiempo platicando">
+          <div className="text-3xl font-semibold text-ink-900">{minutes} min</div>
+          <p className="text-sm text-ink-500">
+            en {data.length} días, unos {Math.round(minutes / data.length)} minutos al día
+          </p>
           <div className="mt-3 flex flex-wrap gap-2">
             <Pill>Sin grabaciones de voz</Pill>
             <Pill>Solo resúmenes</Pill>

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useSettings } from '../data/settings'
-import { Card, Icon } from '../components/ui'
+import { Button, Card, Icon, PageHeader } from '../components/ui'
+import { toast } from '../data/toast'
 import type { IconName } from '../icons'
 
 type Kind = 'recado' | 'contexto' | 'pregunta'
@@ -60,46 +61,52 @@ export function Messages() {
     }
     setItems((xs) => [msg, ...xs])
     setText('')
+    toast(kind === 'pregunta' ? `${dino.name} respondió tu pregunta` : 'Mensaje enviado')
   }
 
   return (
-    <div className="space-y-4">
-      <div>
-        <h1 className="text-2xl font-semibold text-slate-900">Mensajes</h1>
-        <p className="text-sm text-slate-500">Guíen a {dino.name}, déjenle recados a {child.name} o pregunten cómo la ven.</p>
-      </div>
+    <div className="space-y-5">
+      <PageHeader title="Mensajes">
+        Déjenle un recado a {child.name}, denle contexto a {dino.name} o pregúntenle cómo va todo.
+      </PageHeader>
 
       <Card>
-        <div className="grid gap-2 sm:grid-cols-3">
+        <div role="radiogroup" aria-label="Tipo de mensaje" className="grid gap-2 sm:grid-cols-3">
           {(Object.keys(KINDS) as Kind[]).map((k) => (
             <button
               key={k}
+              role="radio"
+              aria-checked={kind === k}
               onClick={() => setKind(k)}
-              className={`rounded-xl p-3 text-left text-sm ring-1 ${
-                kind === k ? 'bg-indigo-50 ring-indigo-400 text-indigo-900' : 'ring-slate-200 text-slate-700 hover:bg-slate-50'
+              className={`flex min-h-12 items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm ring-1 transition-colors sm:flex-col sm:items-start sm:gap-1 ${
+                kind === k ? 'bg-brand-50 font-bold text-brand-900 ring-2 ring-brand-500' : 'font-semibold text-ink-700 ring-ink-200 hover:bg-ink-50'
               }`}
             >
-              <Icon name={KINDS[k].icon} className="mb-1 h-5 w-5 text-indigo-600" />
-              <div className="font-medium">{KINDS[k].label}</div>
+              <Icon name={KINDS[k].icon} className="h-5 w-5 text-brand-600" />
+              <span>{KINDS[k].label}</span>
             </button>
           ))}
         </div>
-        <p className="mt-3 text-xs text-slate-500">{KINDS[kind].help}</p>
+        <label htmlFor="msg" className="mt-4 block text-sm font-bold text-ink-900">
+          {KINDS[kind].label}
+        </label>
+        <p id="msg-help" className="text-sm text-ink-500">
+          {KINDS[kind].help}
+        </p>
         <textarea
+          id="msg"
+          aria-describedby="msg-help"
+          onKeyDown={(e) => (e.metaKey || e.ctrlKey) && e.key === 'Enter' && send()}
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder={KINDS[kind].placeholder}
           rows={3}
-          className="mt-2 w-full rounded-xl border border-slate-300 p-3 text-sm focus:border-indigo-500 focus:outline-none"
+          className="mt-2 w-full rounded-xl border border-ink-300 p-3 text-base focus:border-brand-500 sm:text-sm"
         />
-        <div className="mt-2 flex justify-end">
-          <button
-            onClick={send}
-            disabled={!text.trim()}
-            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500 disabled:opacity-40"
-          >
+        <div className="mt-2 grid sm:flex sm:justify-end">
+          <Button onClick={send} disabled={!text.trim()}>
             Enviar
-          </button>
+          </Button>
         </div>
       </Card>
 
@@ -108,14 +115,14 @@ export function Messages() {
           {items.map((m) => (
             <li key={m.id}>
               <div className="flex items-start gap-3">
-                <span className="mt-0.5 rounded-lg bg-indigo-50 p-1.5 text-indigo-600">
+                <span className="mt-0.5 rounded-lg bg-brand-50 p-1.5 text-brand-600">
                   <Icon name={KINDS[m.kind].icon} className="h-4 w-4" />
                 </span>
                 <div className="flex-1">
-                  <div className="text-xs text-slate-500">
-                    {KINDS[m.kind].label} · {m.when}
+                  <div className="text-xs text-ink-500">
+                    {KINDS[m.kind].label}, {m.when}
                   </div>
-                  <div className="text-sm text-slate-800">{m.text}</div>
+                  <p className="text-[15px] text-ink-800">{m.text}</p>
                   {m.reply && (
                     <div className="mt-2 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900">
                       <span className="font-medium">

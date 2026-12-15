@@ -1,1 +1,77 @@
 @import "tailwindcss";
+@import "@fontsource-variable/nunito/wght.css";
+
+/*
+  Tokens de diseño de Dinosaurium (ver CLAUDE.md).
+  - brand: azul laguna, tranquilo y confiable; es el color de acción y del dino.
+  - ink: neutros fríos con un toque verde, para texto, bordes y fondos.
+  - Los colores de estado (emerald / amber / red) quedan reservados para alertas.
+*/
+@theme {
+  --font-sans: "Nunito Variable", ui-rounded, system-ui, sans-serif;
+
+  --color-brand-50: #eef5f8;
+  --color-brand-100: #dcebf1;
+  --color-brand-200: #b9d6e2;
+  --color-brand-300: #8dbacd;
+  --color-brand-400: #5b97b1;
+  --color-brand-500: #3a7a97;
+  --color-brand-600: #22607d;
+  --color-brand-700: #1c4e66;
+  --color-brand-800: #183f52;
+  --color-brand-900: #143242;
+
+  --color-ink-50: #f5f7f6;
+  --color-ink-100: #eceff0;
+  --color-ink-200: #dde3e2;
+  --color-ink-300: #c3cccb;
+  --color-ink-400: #8f9c9a;
+  --color-ink-500: #64716f;
+  --color-ink-600: #4d5957;
+  --color-ink-700: #394442;
+  --color-ink-800: #252f2d;
+  --color-ink-900: #18211f;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-ink-50 font-sans text-ink-800 antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

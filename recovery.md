@@ -44,9 +44,9 @@ dinosaurium-ibm/
 | Parte | Tecnología | Estado |
 |---|---|---|
 | Backend | FastAPI, Uvicorn, pydantic-settings | Base lista: `/`, `/status`, `/health`, CORS configurable |
-| Frontend | React 19, TypeScript, Tailwind 4, Vite | **Prototipo del panel para papás con datos ficticios** (`src/data/demo.ts`): Hoy, Alertas, Tendencias, Personas, Mensajes, Consejos, Ajustes. Navegación por hash (`#alertas`, `#personas?p=diego`). Solo Ajustes consulta la API real (`/status`). **Ajustes es editable** (perfil, dino, rutinas, tutores) y se guarda en `localStorage` (`src/data/settings.ts`, clave `dinosaurium.settings.v1`); los nombres editados se reflejan en todo el panel |
+| Frontend | React 19, TypeScript, Tailwind 4, Vite | **Prototipo del panel para papás con datos ficticios** (`src/data/demo.ts`): Hoy, Alertas, Tendencias, Personas, Mensajes, Consejos, Ajustes. Navegación por hash (`#alertas`, `#personas?p=diego`). Solo Ajustes consulta la API real (`/status`). **Ajustes es editable** (perfil, dino, rutinas, tutores) y se guarda en `localStorage` (`src/data/settings.ts`, clave `dinosaurium.settings.v1`); los nombres editados se reflejan en todo el panel. Íconos con `react-icons` (Tabler + Game Icons), catálogo en `src/icons.ts` y componente `<Icon>` en `src/components/ui.tsx` |
 | Dispositivo | Python 3.11+ (solo stdlib + smbus2), systemd, ALSA | Programa listo: consulta `/status`, sonido en cambios, batería por I2C. Hardware por comprar |
-| CI/CD | GitHub Actions | Pruebas del backend y build del frontend; frontend publicado en GitHub Pages |
+| CI/CD | GitHub Actions | Pruebas del backend, revisión de emojis (`npm run check:emoji`) y build del frontend; frontend publicado en GitHub Pages |
 
 ## 3. Cómo correrlo localmente
 
@@ -140,6 +140,8 @@ Links de compra y análisis: ver la conversación del 2026-12-14 (precios aproxi
 - **Estructura del backend:** cada grupo de endpoints va en `backend/app/routers/` y se registra en `app/main.py`. Toda configuración se lee de `app/config.py` (variables de entorno).
 - **Pruebas:** cada endpoint nuevo lleva su prueba en `backend/tests/`. No se hace merge si el CI falla.
 - **Frontend:** las llamadas a la API van en `frontend/src/api/`; la URL de la API sale de `VITE_API_URL`, nunca escrita a mano.
+- **Sin emojis en la web (pedido por Carlos, 2026-12-15):** prohibido usar emojis en el frontend (textos, íconos, datos de ejemplo). Todo ícono es de `react-icons`: se agrega al catálogo `frontend/src/icons.ts` y se pinta con `<Icon name="...">`. Los datos guardan solo el nombre del ícono. El CI falla si encuentra un emoji (`frontend/scripts/no-emoji.mjs`). Los íconos de estado siempre van con texto, nunca solos.
+- **Diseño:** el repo trae activado el plugin oficial `frontend-design` de Anthropic (`.claude/settings.json`); usarlo al crear o rediseñar pantallas. Las reglas para Claude están en `CLAUDE.md`.
 - **Repositorio público:** nunca subir datos personales, credenciales ni información de clientes.
 - **Ramas:** `main` es estable y se publica sola en Vercel y Pages. Los cambios pedidos a Claude se suben directo a `main` (acordado 2026-12-14), siempre con pruebas y build pasando antes del push. Colaboradores: preferir ramas `feature/...` + pull request (Vercel genera preview).
 - **Commits:** mensajes en español, claros, en imperativo ("Agregar endpoint de audio").
@@ -177,3 +179,4 @@ Links de compra y análisis: ver la conversación del 2026-12-14 (precios aproxi
 | 2026-12-15 | Concepto de producto definido (`docs/concepto.md`). Prototipo del panel para papás con 6 pestañas y datos ficticios. |
 | 2026-12-15 | Nueva pestaña **Personas**: fichas de amigos, maestros, familia, etc. (quién es, cómo y dónde se conocieron, cómo se siente el niño), ligadas desde las alertas. |
 | 2026-12-15 | Ajustes editables: perfil del niño, nombre y modo dormir del dino, rutinas y tutores (guardado en el navegador, botón para restablecer). |
+| 2026-12-15 | Sin emojis en la web: se reemplazan por `react-icons` (menú, estados, ánimo, personas, mensajes, rutinas con selector de ícono). Revisión automática en CI. Plugin de diseño `frontend-design` instalado a nivel proyecto y `CLAUDE.md` con las reglas. |

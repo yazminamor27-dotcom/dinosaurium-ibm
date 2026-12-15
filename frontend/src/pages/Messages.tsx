@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useSettings } from '../data/settings'
-import { Card } from '../components/ui'
+import { Card, Icon } from '../components/ui'
+import type { IconName } from '../icons'
 
 type Kind = 'recado' | 'contexto' | 'pregunta'
 
@@ -12,24 +13,24 @@ interface Msg {
   when: string
 }
 
-const makeKinds = (child: { name: string }, dino: { name: string }): Record<Kind, { label: string; help: string; placeholder: string; icon: string }> => ({
+const makeKinds = (child: { name: string }, dino: { name: string }): Record<Kind, { label: string; help: string; placeholder: string; icon: IconName }> => ({
   recado: {
     label: 'Recado para ' + child.name,
     help: `${dino.name} se lo dirá a ${child.name} la próxima vez que platiquen.`,
     placeholder: '¡Mucha suerte en tu carrera de natación! Te quiero.',
-    icon: '💌',
+    icon: 'mail',
   },
   contexto: {
     label: 'Contexto para ' + dino.name,
     help: `Información para que ${dino.name} entienda mejor a ${child.name}. ${child.name} no la verá.`,
     placeholder: 'Esta semana la abuela se mudó con nosotros. Pregúntale cómo se siente.',
-    icon: '🧭',
+    icon: 'compass',
   },
   pregunta: {
     label: 'Pregunta a ' + dino.name,
     help: `${dino.name} responde con base en los resúmenes, sin revelar conversaciones textuales.`,
     placeholder: '¿Cómo la ves con lo del recreo?',
-    icon: '❓',
+    icon: 'question',
   },
 })
 
@@ -78,7 +79,7 @@ export function Messages() {
                 kind === k ? 'bg-indigo-50 ring-indigo-400 text-indigo-900' : 'ring-slate-200 text-slate-700 hover:bg-slate-50'
               }`}
             >
-              <div className="text-lg">{KINDS[k].icon}</div>
+              <Icon name={KINDS[k].icon} className="mb-1 h-5 w-5 text-indigo-600" />
               <div className="font-medium">{KINDS[k].label}</div>
             </button>
           ))}
@@ -107,7 +108,9 @@ export function Messages() {
           {items.map((m) => (
             <li key={m.id}>
               <div className="flex items-start gap-3">
-                <span className="text-lg">{KINDS[m.kind].icon}</span>
+                <span className="mt-0.5 rounded-lg bg-indigo-50 p-1.5 text-indigo-600">
+                  <Icon name={KINDS[m.kind].icon} className="h-4 w-4" />
+                </span>
                 <div className="flex-1">
                   <div className="text-xs text-slate-500">
                     {KINDS[m.kind].label} · {m.when}
@@ -115,7 +118,10 @@ export function Messages() {
                   <div className="text-sm text-slate-800">{m.text}</div>
                   {m.reply && (
                     <div className="mt-2 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900">
-                      <span className="font-medium">🦕 {dino.name}: </span>
+                      <span className="font-medium">
+                        <Icon name="dino" className="mr-1 h-4 w-4 align-[-3px]" />
+                        {dino.name}:{' '}
+                      </span>
                       {m.reply}
                       <div className="mt-1 text-xs text-emerald-700">Respuesta de ejemplo del prototipo.</div>
                     </div>

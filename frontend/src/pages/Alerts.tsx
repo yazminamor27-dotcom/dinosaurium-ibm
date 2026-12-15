@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { alerts as initial, people, type AlertLevel } from '../data/demo'
 import { useSettings } from '../data/settings'
-import { Card, LevelBadge, fmtDay } from '../components/ui'
+import { Card, Icon, LevelBadge, fmtDay } from '../components/ui'
 
 export function Alerts({ goTo }: { goTo: (tab: string) => void }) {
   const { child, dino } = useSettings()
@@ -45,7 +45,7 @@ export function Alerts({ goTo }: { goTo: (tab: string) => void }) {
         ))}
       </div>
 
-      {shown.length === 0 && <Card>No hay alertas pendientes. 🎉</Card>}
+      {shown.length === 0 && <Card>No hay alertas pendientes.</Card>}
 
       {shown.map((a) => (
         <Card key={a.id} className={a.resolved ? 'opacity-60' : ''}>
@@ -79,8 +79,9 @@ export function Alerts({ goTo }: { goTo: (tab: string) => void }) {
             </div>
           )}
           {a.told && (
-            <p className="mt-2 text-xs text-slate-500">
-              💬 {dino.name} le dijo a {child.name} que les contaría esto para que puedan ayudar.
+            <p className="mt-2 flex items-start gap-1.5 text-xs text-slate-500">
+              <Icon name="message" className="mt-px h-3.5 w-3.5" />
+              {dino.name} le dijo a {child.name} que les contaría esto para que puedan ayudar.
             </p>
           )}
           <div className="mt-3 flex flex-wrap gap-2">

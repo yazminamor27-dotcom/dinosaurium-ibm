@@ -1,4 +1,5 @@
 // Datos de EJEMPLO para el prototipo. No corresponden a ningún niño real.
+import type { IconName } from '../icons'
 
 export type AlertLevel = 'green' | 'yellow' | 'red'
 
@@ -158,7 +159,6 @@ export const principles = [
 ]
 
 export const moodLabel = (m: number) => ['', 'Muy mal', 'Mal', 'Regular', 'Bien', 'Muy bien'][Math.round(m)] ?? ''
-export const moodEmoji = (m: number) => ['', '😢', '🙁', '😐', '🙂', '😄'][Math.round(m)] ?? ''
 
 // ---------- Personas que el niño menciona ----------
 
@@ -181,18 +181,18 @@ export interface Person {
   addedByParent?: boolean
 }
 
-export const RELATIONS: Record<Relation, { label: string; icon: string }> = {
-  amistad: { label: 'Amistades', icon: '🤝' },
-  escuela: { label: 'Escuela', icon: '🏫' },
-  familia: { label: 'Familia', icon: '🏠' },
-  actividades: { label: 'Actividades', icon: '🏊' },
-  otros: { label: 'Otros', icon: '✨' },
+export const RELATIONS: Record<Relation, { label: string; icon: IconName }> = {
+  amistad: { label: 'Amistades', icon: 'handshake' },
+  escuela: { label: 'Escuela', icon: 'school' },
+  familia: { label: 'Familia', icon: 'home' },
+  actividades: { label: 'Actividades', icon: 'swim' },
+  otros: { label: 'Otros', icon: 'sparkles' },
 }
 
-export const FEELINGS: Record<Feeling, { label: string; icon: string; cls: string }> = {
-  positive: { label: 'Se siente bien', icon: '●', cls: 'bg-emerald-50 text-emerald-700 ring-emerald-200' },
-  neutral: { label: 'Neutral', icon: '◆', cls: 'bg-slate-100 text-slate-600 ring-slate-200' },
-  watch: { label: 'A observar', icon: '▲', cls: 'bg-amber-50 text-amber-800 ring-amber-200' },
+export const FEELINGS: Record<Feeling, { label: string; icon: IconName; cls: string }> = {
+  positive: { label: 'Se siente bien', icon: 'dotGood', cls: 'bg-emerald-50 text-emerald-700 ring-emerald-200' },
+  neutral: { label: 'Neutral', icon: 'dotNeutral', cls: 'bg-slate-100 text-slate-600 ring-slate-200' },
+  watch: { label: 'A observar', icon: 'dotWarn', cls: 'bg-amber-50 text-amber-800 ring-amber-200' },
 }
 
 export const people: Person[] = [

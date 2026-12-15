@@ -1,7 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { principles } from '../data/demo'
 import { resetSettings, updateSettings, useSettings, type Guardian, type Routine } from '../data/settings'
-import { Card, Pill } from '../components/ui'
+import { Card, Icon, Pill } from '../components/ui'
+import { ROUTINE_ICONS, type IconName } from '../icons'
 import { getStatus } from '../api/client'
 
 const base = 'rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm focus:border-indigo-500 focus:outline-none'
@@ -16,10 +17,16 @@ function ApiStatus() {
   }, [])
   const map = {
     loading: ['bg-slate-100 text-slate-600', 'Revisando servidor…'],
-    ok: ['bg-emerald-50 text-emerald-700', '● Servidor en línea'],
-    error: ['bg-red-50 text-red-700', '■ Servidor sin conexión'],
+    ok: ['bg-emerald-50 text-emerald-700', 'Servidor en línea'],
+    error: ['bg-red-50 text-red-700', 'Servidor sin conexión'],
   } as const
-  return <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${map[state][0]}`}>{map[state][1]}</span>
+  const dot: IconName | null = state === 'ok' ? 'dotGood' : state === 'error' ? 'dotUrgent' : null
+  return (
+    <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ${map[state][0]}`}>
+      {dot && <Icon name={dot} className="h-2.5 w-2.5" />}
+      {map[state][1]}
+    </span>
+  )
 }
 
 function Row({ label, value }: { label: string; value: ReactNode }) {
@@ -60,8 +67,12 @@ function EditableCard({
       <div className="mb-3 flex items-center justify-between">
         <h2 className="text-sm font-semibold text-slate-500">{title}</h2>
         {!editing && (
-          <button onClick={() => setEditing(true)} className="text-sm font-medium text-indigo-600 hover:underline">
-            ✎ Editar
+          <button
+            onClick={() => setEditing(true)}
+            className="inline-flex items-center gap-1 text-sm font-medium text-indigo-600 hover:underline"
+          >
+            <Icon name="edit" className="h-4 w-4" />
+            Editar
           </button>
         )}
       </div>
@@ -127,8 +138,8 @@ function ProfileCard() {
               <Pill key={l}>{l}</Pill>
             ))}
           </div>
-          <a href="#personas" className="mt-3 inline-block text-sm font-medium text-indigo-600 hover:underline">
-            Ver las personas importantes para {child.name} →
+          <a href="#personas" className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-indigo-600 hover:underline">
+            Ver las personas importantes para {child.name} <Icon name="arrow" className="h-4 w-4" />
           </a>
         </>
       }
@@ -221,8 +232,9 @@ function RoutinesCard() {
         sorted.length ? (
           <ul className="space-y-2 text-sm text-slate-700">
             {sorted.map((r) => (
-              <li key={r.id}>
-                {r.icon} {r.time} · {r.text}
+              <li key={r.id} className="flex items-center gap-2">
+                <Icon name={r.icon} className="h-4 w-4 text-indigo-500" />
+                <span className="tabular-nums">{r.time}</span> · {r.text}
               </li>
             ))}
           </ul>
@@ -233,14 +245,22 @@ function RoutinesCard() {
       edit={
         <>
           {list.map((r) => (
-            <div key={r.id} className="grid grid-cols-[2.75rem_8.75rem_minmax(0,1fr)_auto] items-center gap-2">
-              <input
-                className={`${base} w-full px-1 text-center`}
-                value={r.icon}
-                maxLength={4}
-                aria-label="Ícono"
-                onChange={(e) => set(r.id, { icon: e.target.value })}
-              />
+            <div key={r.id} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-2 border-b border-slate-100 pb-3">
+              <div className="relative">
+                <Icon name={r.icon} className="pointer-events-none absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-indigo-500" />
+                <select
+                  className={`${base} w-full pl-7 pr-1`}
+                  value={r.icon}
+                  aria-label="Ícono"
+                  onChange={(e) => set(r.id, { icon: e.target.value as IconName })}
+                >
+                  {ROUTINE_ICONS.map((o) => (
+                    <option key={o.name} value={o.name}>
+                      {o.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
               <input
                 className={`${base} w-full px-1.5`}
                 type="time"
@@ -248,18 +268,24 @@ function RoutinesCard() {
                 aria-label="Hora"
                 onChange={(e) => set(r.id, { time: e.target.value })}
               />
-              <input className={input} value={r.text} aria-label="Qué hace Dino" onChange={(e) => set(r.id, { text: e.target.value })} />
               <button
                 onClick={() => setList((xs) => xs.filter((x) => x.id !== r.id))}
                 className="rounded-lg px-2 py-1 text-slate-400 hover:bg-red-50 hover:text-red-600"
                 aria-label="Quitar rutina"
               >
-                ✕
+                <Icon name="close" className="h-4 w-4" />
               </button>
+              <input
+                className={`${input} col-span-3`}
+                value={r.text}
+                placeholder="Qué hace Dino a esa hora"
+                aria-label="Qué hace Dino"
+                onChange={(e) => set(r.id, { text: e.target.value })}
+              />
             </div>
           ))}
           <button
-            onClick={() => setList((xs) => [...xs, { id: `r${Date.now()}`, time: '18:00', icon: '⏰', text: '' }])}
+            onClick={() => setList((xs) => [...xs, { id: `r${Date.now()}`, time: '18:00', icon: 'alarm', text: '' }])}
             className="text-sm font-medium text-indigo-600 hover:underline"
           >
             + Agregar rutina
@@ -311,7 +337,7 @@ function GuardiansCard() {
                 className="rounded-lg px-2 py-1 text-slate-400 hover:bg-red-50 hover:text-red-600"
                 aria-label="Quitar tutor"
               >
-                ✕
+                <Icon name="close" className="h-4 w-4" />
               </button>
             </div>
           ))}
@@ -335,7 +361,7 @@ export function Settings() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold text-slate-900">Ajustes</h1>
-          <p className="text-sm text-slate-500">Perfil, rutinas, el dispositivo y la privacidad. Toquen ✎ Editar para cambiar los datos.</p>
+          <p className="text-sm text-slate-500">Perfil, rutinas, el dispositivo y la privacidad. Toquen Editar para cambiar los datos.</p>
         </div>
         <button
           onClick={() => {

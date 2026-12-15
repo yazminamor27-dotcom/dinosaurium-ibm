@@ -2,11 +2,12 @@
 // cuando exista el backend real se guardarán en la base de datos.
 import { useSyncExternalStore } from 'react'
 import { child as demoChild, dino as demoDino } from './demo'
+import { isIconName, type IconName } from '../icons'
 
 export interface Routine {
   id: string
   time: string // "HH:MM"
-  icon: string
+  icon: IconName
   text: string
 }
 
@@ -29,10 +30,10 @@ export const DEFAULTS: SettingsData = {
   child: { name: demoChild.name, age: demoChild.age, grade: demoChild.grade, likes: demoChild.likes },
   dino: { name: demoDino.name, sleepFrom: '21:00', sleepTo: '07:00', battery: demoDino.battery, lastSeen: demoDino.lastSeen },
   routines: [
-    { id: 'r1', time: '07:15', icon: '☀️', text: 'Buenos días y recordatorio de desayunar' },
-    { id: 'r2', time: '20:30', icon: '🪥', text: 'Lavarse los dientes' },
-    { id: 'r3', time: '20:45', icon: '📖', text: 'Cuento para dormir' },
-    { id: 'r4', time: '21:00', icon: '🌙', text: 'Pregunta "¿qué fue lo mejor de hoy?"' },
+    { id: 'r1', time: '07:15', icon: 'sun', text: 'Buenos días y recordatorio de desayunar' },
+    { id: 'r2', time: '20:30', icon: 'teeth', text: 'Lavarse los dientes' },
+    { id: 'r3', time: '20:45', icon: 'book', text: 'Cuento para dormir' },
+    { id: 'r4', time: '21:00', icon: 'moon', text: 'Pregunta "¿qué fue lo mejor de hoy?"' },
   ],
   guardians: [
     { id: 'g1', name: 'Mamá', alerts: 'all' },
@@ -44,7 +45,12 @@ export const DEFAULTS: SettingsData = {
 function load(): SettingsData {
   try {
     const raw = localStorage.getItem(KEY)
-    if (raw) return { ...DEFAULTS, ...JSON.parse(raw) }
+    if (raw) {
+      const saved = { ...DEFAULTS, ...JSON.parse(raw) } as SettingsData
+      // Datos guardados antes de quitar los emojis: un ícono desconocido pasa a 'alarm'.
+      saved.routines = saved.routines.map((r) => ({ ...r, icon: isIconName(r.icon) ? r.icon : 'alarm' }))
+      return saved
+    }
   } catch {
     /* datos dañados: usar valores de ejemplo */
   }

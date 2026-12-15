@@ -1,6 +1,7 @@
-import { alerts, days, moodEmoji, moodLabel } from '../data/demo'
+import { alerts, days, moodLabel } from '../data/demo'
+import { moodIcon } from '../icons'
 import { useSettings } from '../data/settings'
-import { Card, LevelBadge, Pill } from '../components/ui'
+import { Card, Icon, LevelBadge, Pill } from '../components/ui'
 
 export function Today({ goTo }: { goTo: (tab: string) => void }) {
   const { child, dino } = useSettings()
@@ -13,7 +14,7 @@ export function Today({ goTo }: { goTo: (tab: string) => void }) {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-2xl font-semibold text-slate-900">Hola 👋 Así va el día de {child.name}</h1>
+        <h1 className="text-2xl font-semibold text-slate-900">Hola, así va el día de {child.name}</h1>
         <p className="text-sm text-slate-500">
           Resumen de lo que {child.name} compartió con {dino.name} hoy.
         </p>
@@ -30,21 +31,23 @@ export function Today({ goTo }: { goTo: (tab: string) => void }) {
               {open.length} {open.length === 1 ? 'tema pide' : 'temas piden'} su atención
             </span>
           </div>
-          <span className="text-sm font-medium text-amber-900">Ver alertas →</span>
+          <span className="inline-flex items-center gap-1 text-sm font-medium text-amber-900">
+            Ver alertas <Icon name="arrow" className="h-4 w-4" />
+          </span>
         </button>
       )}
 
       <div className="grid gap-4 sm:grid-cols-3">
         <Card title="Ánimo de hoy">
-          <div className="text-4xl">{moodEmoji(today.mood)}</div>
+          <Icon name={moodIcon(today.mood)} className="h-10 w-10 text-indigo-500" />
           <div className="mt-1 text-lg font-semibold text-slate-900">{moodLabel(today.mood)}</div>
         </Card>
         <Card title="¿Cómo dijo que durmió?">
-          <div className="text-4xl">🌙</div>
+          <Icon name="moon" className="h-10 w-10 text-indigo-500" />
           <div className="mt-1 text-lg font-semibold text-slate-900">{moodLabel(today.sleep)}</div>
         </Card>
         <Card title="Ánimo de la semana">
-          <div className="text-4xl">{moodEmoji(avg)}</div>
+          <Icon name={moodIcon(avg)} className="h-10 w-10 text-indigo-500" />
           <div className="mt-1 text-lg font-semibold text-slate-900">
             {moodLabel(avg)} <span className="text-sm font-normal text-slate-500">({avg.toFixed(1)} de 5)</span>
           </div>
@@ -68,8 +71,8 @@ export function Today({ goTo }: { goTo: (tab: string) => void }) {
             .reverse()
             .map((d) => (
               <li key={d.date.toISOString()} className="flex items-start gap-3 py-2.5">
-                <span className="text-xl" title={moodLabel(d.mood)}>
-                  {moodEmoji(d.mood)}
+                <span title={moodLabel(d.mood)} className="mt-0.5">
+                  <Icon name={moodIcon(d.mood)} className="h-6 w-6 text-indigo-500" />
                 </span>
                 <div>
                   <div className="text-xs text-slate-500">

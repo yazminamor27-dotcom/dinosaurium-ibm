@@ -1,13 +1,14 @@
 import { useState, type ReactNode } from 'react'
 import { FEELINGS, people as initial, RELATIONS, type Feeling, type Person, type Relation } from '../data/demo'
-import { Card } from '../components/ui'
+import { Card, Icon } from '../components/ui'
+import type { IconName } from '../icons'
 import { useSettings } from '../data/settings'
 
 function FeelingBadge({ feeling }: { feeling: Feeling }) {
   const f = FEELINGS[feeling]
   return (
     <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ${f.cls}`}>
-      <span aria-hidden>{f.icon}</span>
+      <Icon name={f.icon} className="h-2.5 w-2.5" />
       {f.label}
     </span>
   )
@@ -54,7 +55,7 @@ function PersonCard({ p, onNote, highlight }: { p: Person; onNote: (id: string, 
             </span>
           </div>
         </div>
-        <span className="text-slate-400">{open ? '−' : '+'}</span>
+        <Icon name="chevron" className={`h-5 w-5 text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
 
       {open && (
@@ -149,7 +150,7 @@ export function People() {
     setAdding(false)
   }
 
-  const chip = (id: typeof filter, label: string) => (
+  const chip = (id: typeof filter, label: string, icon?: IconName) => (
     <button
       key={id}
       onClick={() => setFilter(id)}
@@ -157,7 +158,10 @@ export function People() {
         filter === id ? 'bg-indigo-600 text-white ring-indigo-600' : 'bg-white text-slate-600 ring-slate-200 hover:bg-slate-50'
       }`}
     >
-      {label}
+      <span className="inline-flex items-center gap-1.5">
+        {icon && <Icon name={icon} className="h-3.5 w-3.5" />}
+        {label}
+      </span>
     </button>
   )
 
@@ -227,15 +231,16 @@ export function People() {
 
       {watchCount > 0 && (
         <div className="rounded-2xl bg-amber-50 p-4 text-sm text-amber-900 ring-1 ring-amber-200">
-          ▲ {watchCount} {watchCount === 1 ? 'persona está' : 'personas están'} relacionadas con momentos difíciles para{' '}
+          <Icon name="dotWarn" className="mr-1.5 h-3 w-3 align-[-1px]" />
+          {watchCount} {watchCount === 1 ? 'persona está' : 'personas están'} relacionadas con momentos difíciles para{' '}
           {child.name}. Revisen las alertas antes de sacar conclusiones: es lo que siente, no un juicio sobre esas personas.
         </div>
       )}
 
       <div className="flex flex-wrap items-center gap-2">
         {chip('all', `Todas (${items.length})`)}
-        {chip('watch', '▲ A observar')}
-        {(Object.keys(RELATIONS) as Relation[]).map((r) => chip(r, `${RELATIONS[r].icon} ${RELATIONS[r].label}`))}
+        {chip('watch', 'A observar', 'dotWarn')}
+        {(Object.keys(RELATIONS) as Relation[]).map((r) => chip(r, RELATIONS[r].label, RELATIONS[r].icon))}
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}

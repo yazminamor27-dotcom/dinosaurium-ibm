@@ -19,18 +19,23 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - run: pytest -q
 
-  device:
+  firmware:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: device
+        working-directory: firmware
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"   # misma versión que Raspberry Pi OS (Bookworm)
-      - run: pip install -r requirements-dev.txt
-      - run: pytest -q
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-${{ runner.os }}-${{ hashFiles('firmware/platformio.ini') }}
+      - run: pip install platformio
+      - run: pio test -e native          # lógica del dino
+      - run: pio run -e dino             # compila para la ESP32-S3
 
   frontend:
     runs-on: ubuntu-latest

@@ -50,7 +50,7 @@ Prototipo con datos ficticios: https://dinosaurium-ibm.vercel.app
 3. El backend guarda solo un **resumen** de la conversación con ánimo, temas, **personas mencionadas** (crea o actualiza su ficha) y posibles señales de riesgo.
 4. Si hay una señal 🔴, notifica de inmediato a los tutores.
 
-Todo esto ocurre en la nube: la Raspberry Pi Zero no tiene capacidad para hacerlo localmente. Cada conversación tiene un costo por uso de esos servicios.
+Todo esto ocurre en la nube: la ESP32-S3 del dino no tiene capacidad para hacerlo localmente. Cada conversación tiene un costo por uso de esos servicios.
 
 ## Pendiente de decidir
 

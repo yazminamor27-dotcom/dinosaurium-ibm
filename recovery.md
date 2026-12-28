@@ -3,17 +3,17 @@
 > Documento de contexto para retomar el proyecto en cualquier momento (personas o IA).
 > **Regla:** se actualiza cada vez que el proyecto avanza. Agrega una entrada en la *Bitácora* y ajusta las secciones afectadas.
 
-Última actualización: 2026-12-15
+Última actualización: 2026-12-28
 
 ---
 
 ## 1. Qué es el proyecto
 
-Dispositivo basado en **Raspberry Pi**, portátil y alimentado por **batería**, que:
+Dispositivo basado en **ESP32-S3** (desde 2026-12-28; antes se planeó con Raspberry Pi), dentro de un dinosaurio de juguete reacondicionado, portátil y alimentado por **batería**, que:
 
 - Se conecta a **internet por WiFi**.
 - Tiene **bocina** para reproducir audio.
-- Tiene **Bluetooth**.
+- Tiene **micrófono** y un **botón** en la panza (solo escucha mientras se presiona).
 - **Consume la API** de Dinosaurium IBM (este repositorio).
 
 Además incluye un **panel web para los papás**.
@@ -36,7 +36,7 @@ dinosaurium-ibm/
 ├── backend/     API FastAPI (Python 3.12)
 ├── frontend/    React + TypeScript + Tailwind (Vite): panel para papás
 ├── docs/        concepto del producto
-├── device/      programa que corre en la Raspberry Pi (Python, systemd)
+├── firmware/    programa del dino para la ESP32-S3 (PlatformIO + Arduino, C++)
 ├── .github/     CI (pruebas y build) y despliegue a GitHub Pages
 └── recovery.md  este documento
 ```
@@ -45,8 +45,8 @@ dinosaurium-ibm/
 |---|---|---|
 | Backend | FastAPI, Uvicorn, pydantic-settings | Base lista: `/`, `/status`, `/health`, CORS configurable |
 | Frontend | React 19, TypeScript, Tailwind 4, Vite | **Prototipo del panel para papás con datos ficticios** (`src/data/demo.ts`): Hoy, Alertas, Tendencias, Personas, Mensajes, Consejos, Ajustes. Navegación por hash (`#alertas`, `#personas?p=diego`). Solo Ajustes consulta la API real (`/status`). **Ajustes es editable** (perfil, dino, rutinas, tutores) y se guarda en `localStorage` (`src/data/settings.ts`, clave `dinosaurium.settings.v1`); los nombres editados se reflejan en todo el panel. Íconos con `react-icons` (Tabler + Game Icons), catálogo en `src/icons.ts` y componente `<Icon>` en `src/components/ui.tsx`. Diseño responsive (celular con barra inferior y hoja "Más", tablet con riel, escritorio con barra lateral), tokens propios (`brand`/`ink`, Nunito) en `src/index.css`; reglas de diseño en `CLAUDE.md` |
-| Dispositivo | Python 3.11+ (solo stdlib + smbus2), systemd, ALSA | Programa listo: consulta `/status`, sonido en cambios, batería por I2C. Hardware por comprar |
-| CI/CD | GitHub Actions | Pruebas del backend, revisión de emojis (`npm run check:emoji`) y build del frontend; frontend publicado en GitHub Pages |
+| Dispositivo | ESP32-S3, PlatformIO, Arduino (core 2.x), WiFiManager, ArduinoJson | Programa listo y compilando: WiFi con portal, consulta `/status` por HTTPS, sonido en cambios, batería por ADC, botón con "modo loro" (prueba de micrófono y bocina). Falta probarlo en la placa real |
+| CI/CD | GitHub Actions | Pruebas del backend, pruebas de la lógica del dino y compilación del firmware, revisión de emojis (`npm run check:emoji`) y build del frontend; frontend publicado en GitHub Pages |
 
 ## 3. Cómo correrlo localmente
 
@@ -68,15 +68,15 @@ cp .env.example .env               # VITE_API_URL -> backend
 npm run dev                        # http://localhost:5173
 ```
 
-**Dispositivo (en la Mac, para desarrollo)**
+**Firmware (ESP32-S3)**
 ```bash
-cd device
-python3.12 -m venv .venv && source .venv/bin/activate
-pip install -r requirements-dev.txt
-pytest
-python -m dinodevice
+pip install platformio            # o la extensión PlatformIO de VS Code
+cd firmware
+pio test -e native                # pruebas de la lógica en la Mac
+pio run -e dino -t upload         # compila y sube (usar -e dino-n16r8 si la placa es N16R8)
+pio device monitor                # mensajes del dino
 ```
-Instalación en la Raspberry: ver `device/README.md` (`bash setup.sh`).
+Conexiones y uso: ver `firmware/README.md`.
 
 ## 4. Despliegue
 
@@ -92,34 +92,39 @@ Todo se despliega solo al hacer push a `main` (y Vercel crea *previews* para cad
 - **Serverless:** en Vercel la API corre como función; `uptime_seconds` se reinicia en cada arranque en frío. No guardar estado en memoria: lo que deba persistir irá a una base de datos.
 - **Plan Hobby:** solo para uso personal / no comercial. Si el proyecto se vuelve comercial, cambiar a Pro.
 
-### Dispositivo (`device/`)
+### Firmware (`firmware/`)
 
-- Paquete `dinodevice`: `config.py` (variables de entorno / `.env`), `api.py` (cliente HTTP con stdlib), `audio.py` (`aplay`, tonos generados si no hay WAV), `battery.py` (INA219 del UPS HAT (C), I2C 0x43), `main.py` (bucle).
-- Comportamiento: consulta `/status` cada `POLL_INTERVAL` (60 s); suena solo en cambios (en línea/sin conexión); con batería ≤ 20 % avisa una vez y consulta cada 300 s.
-- Se instala con `device/setup.sh`: activa `dtoverlay=max98357a`, apaga el audio interno, activa I2C y registra el servicio `dinosaurium-device` (systemd).
-- Cableado MAX98357A: VIN→pin 2, GND→pin 6, BCLK→pin 12 (GPIO18), LRC→pin 35 (GPIO19), DIN→pin 40 (GPIO21).
-- Bluetooth: `AUDIO_DEVICE=bluealsa` tras emparejar con `bluetoothctl` (gasta más batería).
-- CI prueba `device/` con Python 3.11 (versión de Raspberry Pi OS Bookworm).
+- Se sube a la placa por USB desde la computadora (no se despliega solo). El programa anterior para Raspberry Pi (`device/`) se borró el 2026-12-28; sigue en el historial de git (commits hasta `550e3b4`).
+- Archivos: `include/config.h` (pines, tiempos, URL de la API), `include/root_ca.h` (certificados raíz GTS Root R1 e ISRG Root X1 para HTTPS), `src/audio.cpp` (I2S: amplificador en I2S1, micrófono en I2S0, tonos), `src/net.cpp` (WiFiManager + `GET /status`), `src/main.cpp` (bucle, botón, batería, LED), `lib/dino_logic/` (lógica pura con pruebas en `test/`).
+- Comportamiento: consulta `/status` cada 60 s; suena solo en cambios; con batería ≤ 20 % avisa una vez y consulta cada 300 s. Botón: escucha mientras se presiona (4 s, 10 s con PSRAM) y repite al soltar; el audio solo vive en RAM y se borra. Botón 5 s al encender = borrar WiFi.
+- Pines: micrófono SCK 4, WS 5, SD 6; amplificador BCLK 15, LRC 16, DIN 7, SD 17; botón 1 (a GND); batería 2 (divisor 100k/100k).
+- Entornos: `dino` (cualquier DevKitC-1), `dino-n16r8` (16 MB flash + PSRAM), `native` (pruebas).
+- CI corre `pio test -e native` y `pio run -e dino`.
 
 ## 5. Hardware elegido
 
-| Componente | Elección | Notas |
-|---|---|---|
-| Placa | Raspberry Pi Zero 2 WH | WiFi + Bluetooth 4.2, 512 MB RAM, bajo consumo (~0.6 W reposo) |
-| Batería | Waveshare UPS HAT (C), 1000 mAh (alternativa: PiSugar 3, 1200 mAh) | Autonomía realista **3–6 h**. La PiSugar 3 **Plus** 5000 mAh NO es compatible con la Zero |
-| Audio | Amplificador I2S MAX98357A (MakerHawk) + bocina 3 W / 4 Ω (Gikfun EK1725) | El amplificador requiere soldar pines |
-| Almacenamiento | microSD SanDisk Extreme 32 GB | Cuidado con vendedores de memorias falsas |
-| Micrófono | INMP441 I2S (AITRIP, paquete de 3 con cables hembra-hembra) | Comparte BCLK (GPIO18) y LRC (GPIO19) con el amplificador; SD→GPIO20 (pin 38), L/R→GND, VDD→3.3 V (pin 1). Para usar micrófono y amplificador a la vez se suele usar `dtoverlay=googlevoicehat-soundcard` (por validar en la Pi real) |
-| Botón (pancita) | Módulo de botón 12×12 mm con salida digital | Propuesta: GPIO17 (pin 11). Solo se escucha mientras se presiona |
-| Extras | Jumpers hembra-hembra, mini protoboard (para compartir pines BCLK/LRC), cautín, cargador 5 V ≥ 2.5 A | |
+Decisión (2026-12-28, recálculo de Carlos): se programa en **ESP32-S3** en lugar de Raspberry Pi Zero 2 W. Ventajas: mucha más batería, enciende al instante, más pequeña y más barata. Lo pesado (voz, IA) va en el backend.
 
-Links de compra y análisis: ver la conversación del 2026-12-14 (precios aproximados en MXN, total ~$2,800–3,800).
+| Componente | Elección | Estado |
+|---|---|---|
+| Placa | ESP32-S3 DevKitC-1 (dos USB-C, LED RGB) | Comprada. Falta confirmar si es N16R8 (etiqueta del chip) |
+| Batería | LiPo 3.7 V 1200 mAh 4.44 Wh (953043, ~43×30×9.5 mm), 3 cables (amarillo = termistor, no se usa) | Comprada |
+| Cargador | TP4056 USB-C (6 contactos, parece con protección) | Comprado |
+| Elevador | MT3608 (ajustar a 5.0 V antes de conectar) + interruptor deslizable | Comprado |
+| Micrófono | INMP441 I2S | Comprado (hay que soldar pines) |
+| Amplificador | MAX98357A I2S | **Falta comprar**: la ESP32-S3 no tiene salida de audio |
+| Bocina | Bocina redonda nueva con conector (medir ohms; puede no caber en la cabeza) o la original del dino | Comprada |
+| Botón | Botón original de la panza del dino (identificar sus 2 cables con el multímetro) | Reusar |
+| Prototipo | Protoboard MB-102, cables Dupont, placa perforada Master Circuit MOD 400 (para la versión soldada, cortarla), cable de silicón rojo/negro/azul, cable USB-A a C | Comprado |
+| Extras | 2 resistencias de 100 kΩ (medir batería), cautín, multímetro, adaptador USB-C a USB-A para la Mac | Por confirmar |
+
+**Juguete original (CogniToys Dino, 2015):** tarjeta con TI CC3200 ("Rev 2E"), placa de luces en la cabeza, bocina, micrófono en un poste de la cabeza, placa del botón de la panza (6 cables) y portapilas con un capacitor. Se reusan carcasa, botón y quizá bocina y espacio del portapilas; la tarjeta original se guarda en bolsa antiestática. A revisar: terminales de la bocina original (residuo oscuro), soldaduras de la placa de la cabeza y corrosión en el portapilas.
 
 ## 6. Delimitantes (restricciones)
 
 1. **Energía:** el dispositivo debe funcionar con batería, sin estar conectado siempre a la corriente. Priorizar bajo consumo en hardware y software (evitar consultas constantes, usar intervalos razonables, apagar lo que no se use).
-2. **Hardware limitado:** la Pi Zero 2 W tiene 512 MB de RAM: nada de procesamiento pesado (IA local, video) en el dispositivo; eso va en el backend.
-3. **Sin salida de audio nativa:** la Zero no tiene jack; el audio sale por I2S (MAX98357A) o por Bluetooth.
+2. **Hardware limitado:** la ESP32-S3 tiene ~320 KB de RAM (más 8 MB de PSRAM si es N16R8): nada de procesamiento pesado (reconocimiento de voz, IA) en el dispositivo; eso va en el backend. El dino solo graba, envía y reproduce.
+3. **Sin salida de audio nativa:** la ESP32-S3 no tiene DAC; el audio sale por I2S al amplificador MAX98357A.
 4. **Python 3.12** para el backend (Python 3.15 aún tiene problemas con algunas librerías).
 5. **GitHub Pages solo hospeda el frontend**, no la API.
 6. **Vercel serverless:** sin procesos en segundo plano ni estado en memoria; límites de tiempo por petición del plan Hobby.
@@ -150,15 +155,14 @@ Links de compra y análisis: ver la conversación del 2026-12-14 (precios aproxi
 
 ## 8. Pendientes / siguientes pasos
 
-- [ ] Comprar el hardware (sección 5).
-- [x] Crear `device/`: programa para la Pi que consulte la API y reproduzca audio (I2S / Bluetooth).
+- [x] Comprar el hardware base (sección 5).
+- [ ] Comprar el amplificador MAX98357A y 2 resistencias de 100 kΩ.
+- [x] Programa del dispositivo (primero para Raspberry Pi, reescrito para ESP32-S3 en `firmware/`).
 - [ ] Definir qué hará la API para el dispositivo (endpoints de audio, mensajes, configuración).
 - [x] Publicar el backend (Vercel) y conectar el frontend publicado.
-- [x] Guía de instalación en la Raspberry (`device/README.md` + `setup.sh`).
-- [ ] Probar `setup.sh` y el audio en la Raspberry real cuando llegue el hardware.
+- [ ] Armar el prototipo en protoboard y probar el firmware en la ESP32-S3 real (WiFi, sonidos, modo loro, batería).
+- [ ] Medir dónde cabe todo dentro del dino y pasar el circuito a la placa perforada.
 - [ ] Medir la autonomía real de la batería con la carga de trabajo final.
-- [ ] Comprar micrófono I2S (INMP441) y botón (links elegidos el 2026-12-15).
-- [ ] Actualizar `device/setup.sh` para micrófono + amplificador (overlay) y agregar el botón al programa.
 - [ ] Decidir edad objetivo, nombre/personalidad del dino y proveedores de voz e IA.
 - [ ] Validar el prototipo del panel con papás reales.
 - [ ] Backend real del panel: base de datos, inicio de sesión de papás, endpoints de resúmenes/alertas/mensajes/personas/ajustes (reemplazar `localStorage`).
@@ -181,3 +185,4 @@ Links de compra y análisis: ver la conversación del 2026-12-14 (precios aproxi
 | 2026-12-15 | Ajustes editables: perfil del niño, nombre y modo dormir del dino, rutinas y tutores (guardado en el navegador, botón para restablecer). |
 | 2026-12-15 | Sin emojis en la web: se reemplazan por `react-icons` (menú, estados, ánimo, personas, mensajes, rutinas con selector de ícono). Revisión automática en CI. Plugin de diseño `frontend-design` instalado a nivel proyecto y `CLAUDE.md` con las reglas. |
 | 2026-12-15 | Rediseño responsive y de UX/UI (pedido por Carlos): navegación por tamaño de pantalla, paleta y tipografía propias, titular del día y tira de la semana en Hoy, gráficas al ancho real, áreas táctiles de 44 px, avisos con Deshacer, validación en Ajustes, accesibilidad (foco, saltar al contenido, movimiento reducido). |
+| 2026-12-28 | Revisión del juguete original (CogniToys Dino con TI CC3200) y del hardware comprado. Recálculo de Carlos: el dino se programa en **ESP32-S3**. Nueva carpeta `firmware/` (PlatformIO): WiFi con portal, `/status` por HTTPS, sonidos en cambios, batería, botón con modo loro; pruebas nativas y compilación en CI. Se borra `device/` (Raspberry Pi). |

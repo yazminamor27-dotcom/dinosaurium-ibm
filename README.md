@@ -33,4 +33,4 @@ npm run dev
 
 Abre http://localhost:5173. La página muestra el estado de la API en tiempo real.
 
-Si el frontend corre en otra dirección (p. ej. la Raspberry Pi), agrégala a `CORS_ORIGINS` en `backend/.env`.
+Si el frontend corre en otra dirección (p. ej. otra computadora de la red), agrégala a `CORS_ORIGINS` en `backend/.env`.

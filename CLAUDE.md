@@ -34,4 +34,5 @@ El contexto completo, las reglas y los pendientes están en `recovery.md`. Léel
 ## Antes de subir
 
 - **Frontend:** `cd frontend && npm run check:emoji && npm run lint && npm run build`.
-- **Backend y dispositivo:** `pytest` en `backend/` y en `device/`.
+- **Backend:** `pytest` en `backend/`.
+- **Firmware (ESP32-S3):** `cd firmware && pio test -e native && pio run -e dino`.

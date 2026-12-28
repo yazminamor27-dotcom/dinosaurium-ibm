@@ -112,7 +112,7 @@ Decisión (2026-12-28, recálculo de Carlos): se programa en **ESP32-S3** en lug
 | Cargador | TP4056 USB-C (6 contactos, parece con protección) | Comprado |
 | Elevador | MT3608 (ajustar a 5.0 V antes de conectar) + interruptor deslizable | Comprado |
 | Micrófono | INMP441 I2S | Comprado (hay que soldar pines) |
-| Amplificador | MAX98357A I2S | **Falta comprar**: la ESP32-S3 no tiene salida de audio |
+| Amplificador | MAX98357A I2S (placa morada, terminal verde para la bocina; pines LRC, BCLK, DIN, GAIN, SD, GND, Vin) | Comprado (parece venir más de uno; hay que soldar pines). La ESP32-S3 no tiene salida de audio propia |
 | Bocina | Bocina redonda nueva con conector (medir ohms; puede no caber en la cabeza) o la original del dino | Comprada |
 | Botón | Botón original de la panza del dino (identificar sus 2 cables con el multímetro) | Reusar |
 | Prototipo | Protoboard MB-102, cables Dupont, placa perforada Master Circuit MOD 400 (para la versión soldada, cortarla), cable de silicón rojo/negro/azul, cable USB-A a C | Comprado |
@@ -156,7 +156,8 @@ Decisión (2026-12-28, recálculo de Carlos): se programa en **ESP32-S3** en lug
 ## 8. Pendientes / siguientes pasos
 
 - [x] Comprar el hardware base (sección 5).
-- [ ] Comprar el amplificador MAX98357A y 2 resistencias de 100 kΩ.
+- [x] Comprar el amplificador MAX98357A.
+- [ ] Conseguir 2 resistencias de 100 kΩ (medir batería).
 - [x] Programa del dispositivo (primero para Raspberry Pi, reescrito para ESP32-S3 en `firmware/`).
 - [ ] Definir qué hará la API para el dispositivo (endpoints de audio, mensajes, configuración).
 - [x] Publicar el backend (Vercel) y conectar el frontend publicado.
@@ -186,3 +187,4 @@ Decisión (2026-12-28, recálculo de Carlos): se programa en **ESP32-S3** en lug
 | 2026-12-15 | Sin emojis en la web: se reemplazan por `react-icons` (menú, estados, ánimo, personas, mensajes, rutinas con selector de ícono). Revisión automática en CI. Plugin de diseño `frontend-design` instalado a nivel proyecto y `CLAUDE.md` con las reglas. |
 | 2026-12-15 | Rediseño responsive y de UX/UI (pedido por Carlos): navegación por tamaño de pantalla, paleta y tipografía propias, titular del día y tira de la semana en Hoy, gráficas al ancho real, áreas táctiles de 44 px, avisos con Deshacer, validación en Ajustes, accesibilidad (foco, saltar al contenido, movimiento reducido). |
 | 2026-12-28 | Revisión del juguete original (CogniToys Dino con TI CC3200) y del hardware comprado. Recálculo de Carlos: el dino se programa en **ESP32-S3**. Nueva carpeta `firmware/` (PlatformIO): WiFi con portal, `/status` por HTTPS, sonidos en cambios, batería, botón con modo loro; pruebas nativas y compilación en CI. Se borra `device/` (Raspberry Pi). |
+| 2026-12-28 | Confirmado: el amplificador MAX98357A sí se compró (venía en otra bolsa). |

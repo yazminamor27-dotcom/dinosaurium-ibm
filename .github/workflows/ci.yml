@@ -35,7 +35,8 @@ jobs:
           key: pio-${{ runner.os }}-${{ hashFiles('firmware/platformio.ini') }}
       - run: pip install platformio
       - run: pio test -e native          # lógica del dino
-      - run: pio run -e dino             # compila para la ESP32-S3
+      - run: pio run -e dino-n16r8       # compila para la placa del dino (N16R8)
+      - run: pio run -e dino             # y para una DevKitC-1 sin PSRAM
 
   frontend:
     runs-on: ubuntu-latest

@@ -73,7 +73,7 @@ npm run dev                        # http://localhost:5173
 pip install platformio            # o la extensión PlatformIO de VS Code
 cd firmware
 pio test -e native                # pruebas de la lógica en la Mac
-pio run -e dino -t upload         # compila y sube (usar -e dino-n16r8 si la placa es N16R8)
+pio run -t upload                 # compila y sube (entorno por defecto dino-n16r8)
 pio device monitor                # mensajes del dino
 ```
 Conexiones y uso: ver `firmware/README.md`.
@@ -98,8 +98,9 @@ Todo se despliega solo al hacer push a `main` (y Vercel crea *previews* para cad
 - Archivos: `include/config.h` (pines, tiempos, URL de la API), `include/root_ca.h` (certificados raíz GTS Root R1 e ISRG Root X1 para HTTPS), `src/audio.cpp` (I2S: amplificador en I2S1, micrófono en I2S0, tonos), `src/net.cpp` (WiFiManager + `GET /status`), `src/main.cpp` (bucle, botón, batería, LED), `lib/dino_logic/` (lógica pura con pruebas en `test/`).
 - Comportamiento: consulta `/status` cada 60 s; suena solo en cambios; con batería ≤ 20 % avisa una vez y consulta cada 300 s. Botón: escucha mientras se presiona (4 s, 10 s con PSRAM) y repite al soltar; el audio solo vive en RAM y se borra. Botón 5 s al encender = borrar WiFi.
 - Pines: micrófono SCK 4, WS 5, SD 6; amplificador BCLK 15, LRC 16, DIN 7, SD 17; botón 1 (a GND); batería 2 (divisor 100k/100k).
-- Entornos: `dino` (cualquier DevKitC-1), `dino-n16r8` (16 MB flash + PSRAM), `native` (pruebas).
-- CI corre `pio test -e native` y `pio run -e dino`.
+- Entornos: `dino-n16r8` (por defecto, la placa del dino: 16 MB flash + 8 MB PSRAM), `dino` (cualquier DevKitC-1 sin PSRAM), `native` (pruebas).
+- CI corre `pio test -e native`, `pio run -e dino-n16r8` y `pio run -e dino`.
+- **Plan de pruebas antes de producción:** `firmware/PRUEBAS.md` (protoboard primero, luego batería, luego dentro del dino).
 
 ## 5. Hardware elegido
 
@@ -107,7 +108,7 @@ Decisión (2026-12-28, recálculo de Carlos): se programa en **ESP32-S3** en lug
 
 | Componente | Elección | Estado |
 |---|---|---|
-| Placa | ESP32-S3 DevKitC-1 (dos USB-C, LED RGB) | Comprada. Falta confirmar si es N16R8 (etiqueta del chip) |
+| Placa | ESP32-S3 DevKitC-1 (dos USB-C, LED RGB) | Comprada. **N16R8** confirmado (16 MB flash, 8 MB PSRAM octal: GPIO 35–37 no se usan) |
 | Batería | LiPo 3.7 V 1200 mAh 4.44 Wh (953043, ~43×30×9.5 mm), 3 cables (amarillo = termistor, no se usa) | Comprada |
 | Cargador | TP4056 USB-C (6 contactos, parece con protección) | Comprado |
 | Elevador | MT3608 (ajustar a 5.0 V antes de conectar) + interruptor deslizable | Comprado |
@@ -123,7 +124,7 @@ Decisión (2026-12-28, recálculo de Carlos): se programa en **ESP32-S3** en lug
 ## 6. Delimitantes (restricciones)
 
 1. **Energía:** el dispositivo debe funcionar con batería, sin estar conectado siempre a la corriente. Priorizar bajo consumo en hardware y software (evitar consultas constantes, usar intervalos razonables, apagar lo que no se use).
-2. **Hardware limitado:** la ESP32-S3 tiene ~320 KB de RAM (más 8 MB de PSRAM si es N16R8): nada de procesamiento pesado (reconocimiento de voz, IA) en el dispositivo; eso va en el backend. El dino solo graba, envía y reproduce.
+2. **Hardware limitado:** la ESP32-S3 tiene ~320 KB de RAM (más 8 MB de PSRAM, la placa es N16R8): nada de procesamiento pesado (reconocimiento de voz, IA) en el dispositivo; eso va en el backend. El dino solo graba, envía y reproduce.
 3. **Sin salida de audio nativa:** la ESP32-S3 no tiene DAC; el audio sale por I2S al amplificador MAX98357A.
 4. **Python 3.12** para el backend (Python 3.15 aún tiene problemas con algunas librerías).
 5. **GitHub Pages solo hospeda el frontend**, no la API.
@@ -157,11 +158,11 @@ Decisión (2026-12-28, recálculo de Carlos): se programa en **ESP32-S3** en lug
 
 - [x] Comprar el hardware base (sección 5).
 - [x] Comprar el amplificador MAX98357A.
-- [ ] Conseguir 2 resistencias de 100 kΩ (medir batería).
+- [ ] Conseguir 2 resistencias de 100 kΩ (medir batería) y un conector que coincida con el de la batería (3 pines, para no cortar sus cables).
 - [x] Programa del dispositivo (primero para Raspberry Pi, reescrito para ESP32-S3 en `firmware/`).
 - [ ] Definir qué hará la API para el dispositivo (endpoints de audio, mensajes, configuración).
 - [x] Publicar el backend (Vercel) y conectar el frontend publicado.
-- [ ] Armar el prototipo en protoboard y probar el firmware en la ESP32-S3 real (WiFi, sonidos, modo loro, batería).
+- [ ] Seguir `firmware/PRUEBAS.md` (fases 1–10): protoboard, batería, autonomía, botón original, acomodo y versión soldada.
 - [ ] Medir dónde cabe todo dentro del dino y pasar el circuito a la placa perforada.
 - [ ] Medir la autonomía real de la batería con la carga de trabajo final.
 - [ ] Decidir edad objetivo, nombre/personalidad del dino y proveedores de voz e IA.
@@ -188,3 +189,4 @@ Decisión (2026-12-28, recálculo de Carlos): se programa en **ESP32-S3** en lug
 | 2026-12-15 | Rediseño responsive y de UX/UI (pedido por Carlos): navegación por tamaño de pantalla, paleta y tipografía propias, titular del día y tira de la semana en Hoy, gráficas al ancho real, áreas táctiles de 44 px, avisos con Deshacer, validación en Ajustes, accesibilidad (foco, saltar al contenido, movimiento reducido). |
 | 2026-12-28 | Revisión del juguete original (CogniToys Dino con TI CC3200) y del hardware comprado. Recálculo de Carlos: el dino se programa en **ESP32-S3**. Nueva carpeta `firmware/` (PlatformIO): WiFi con portal, `/status` por HTTPS, sonidos en cambios, batería, botón con modo loro; pruebas nativas y compilación en CI. Se borra `device/` (Raspberry Pi). |
 | 2026-12-28 | Confirmado: el amplificador MAX98357A sí se compró (venía en otra bolsa). |
+| 2026-12-28 | ESP32-S3 confirmada como **N16R8**: entorno por defecto `dino-n16r8` (CI compila ambos). Plan de pruebas antes de producción en `firmware/PRUEBAS.md` (protoboard primero). |

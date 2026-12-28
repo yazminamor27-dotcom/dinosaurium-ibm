@@ -75,10 +75,10 @@ Los pines están en `include/config.h`. Evitan los pines de arranque (0, 3, 45, 
 2. Conecta la ESP32 a la Mac por el puerto USB-C marcado **UART** (o COM).
 3. En esta carpeta:
    ```bash
-   pio run -e dino -t upload      # compila y sube
+   pio run -t upload              # compila y sube (entorno dino-n16r8, la placa del dino)
    pio device monitor             # ve los mensajes del dino (Ctrl+C para salir)
    ```
-   - Si la placa es la versión **N16R8** (dice así en el chip plateado), usa `-e dino-n16r8`: aprovecha la PSRAM para grabar hasta 10 s.
+   - La placa del dino es la **N16R8** (confirmado 2026-12-28) y ese es el entorno por defecto. Para otra DevKitC-1 sin PSRAM usa `-e dino`.
    - Si no sube, mantén presionado **BOOT**, presiona y suelta **RST**, y luego suelta BOOT.
 
 ## Pruebas

@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Dinosaurium IBM: traspaso de hardware y firmware</title>
+<style>
+  @page { size: Letter; margin: 18mm 16mm 18mm 16mm; }
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; font-size: 10.5pt; line-height: 1.45; color: #1d1d1f; margin: 0; }
+  h1 { font-size: 22pt; margin: 0 0 4pt; color: #14532d; }
+  h2 { font-size: 14pt; margin: 18pt 0 6pt; padding-bottom: 3pt; border-bottom: 2px solid #16a34a; color: #14532d; break-after: avoid; }
+  h3 { font-size: 11.5pt; margin: 12pt 0 4pt; break-after: avoid; }
+  p { margin: 0 0 6pt; }
+  ul, ol { margin: 0 0 6pt; padding-left: 18pt; }
+  li { margin: 0 0 2pt; }
+  table { width: 99.6%; border-collapse: collapse; margin: 4pt 0 10pt; font-size: 9.5pt; break-inside: avoid; }
+  th, td { border: 1px solid #d2d2d7; padding: 4pt 6pt; text-align: left; vertical-align: top; }
+  th { background: #f0fdf4; color: #14532d; }
+  code, .mono { font-family: Menlo, Consolas, monospace; font-size: 9pt; background: #f5f5f7; padding: 0 3pt; border-radius: 3px; }
+  pre { font-family: Menlo, Consolas, monospace; font-size: 8.8pt; background: #f5f5f7; padding: 6pt 8pt; border-radius: 4px; margin: 4pt 0 8pt; white-space: pre-wrap; break-inside: avoid; }
+  .meta { color: #6e6e73; font-size: 9.5pt; margin-bottom: 10pt; }
+  .box { border: 1px solid #d2d2d7; border-left: 4px solid #16a34a; border-radius: 4px; padding: 6pt 10pt; margin: 6pt 0 10pt; background: #fafafa; break-inside: avoid; }
+  .warn { border-left-color: #b91c1c; background: #fef2f2; }
+  .ok { color: #15803d; font-weight: bold; }
+  .next { color: #b45309; font-weight: bold; }
+  .pending { color: #6e6e73; }
+  .cols { display: flex; gap: 12pt; }
+  .cols > div { flex: 1; }
+  .pb { break-before: page; }
+</style>
+</head>
+<body>
+
+<h1>Dinosaurium IBM</h1>
+<div style="font-size:13pt; font-weight:bold; margin-bottom:2pt;">Traspaso de hardware y firmware para Carlos</div>
+<div class="meta">Estado al 28 de diciembre de 2026. Fuente de verdad: el repositorio (este documento es un resumen).</div>
+
+<div class="box">
+<b>En una frase:</b> la ESP32-S3 ya tiene el programa cargado, se conecta al WiFi y hace sonar la bocina. Las fases 1, 2 y 3 de pruebas pasaron. <b>Lo siguiente es la Fase 4: conectar el micrófono y el botón y probar el "modo loro"</b> (el dino escucha mientras se presiona el botón y repite al soltar).
+</div>
+
+<h2>1. Dónde está todo</h2>
+<table>
+<tr><th style="width:34%">Qué</th><th>Dónde</th></tr>
+<tr><td>Repositorio (público)</td><td><span class="mono">github.com/yazminamor27-dotcom/dinosaurium-ibm</span><br>Clonar: <span class="mono">git clone https://github.com/yazminamor27-dotcom/dinosaurium-ibm.git</span></td></tr>
+<tr><td>Programa del dino</td><td><span class="mono">firmware/</span> (PlatformIO + Arduino)</td></tr>
+<tr><td>Guía de pruebas paso a paso</td><td><span class="mono">firmware/PRUEBAS.md</span> (fases 0 a 10 y tabla de resultados)</td></tr>
+<tr><td>Conexiones y cómo subir</td><td><span class="mono">firmware/README.md</span></td></tr>
+<tr><td>Pines y tiempos</td><td><span class="mono">firmware/include/config.h</span></td></tr>
+<tr><td>Estado completo del proyecto</td><td><span class="mono">recovery.md</span> (sección de hardware, pendientes y bitácora)</td></tr>
+<tr><td>Reglas para trabajar en el repo</td><td><span class="mono">CLAUDE.md</span></td></tr>
+<tr><td>API que consulta el dino</td><td><span class="mono">https://dinosaurium-ibm-api.vercel.app/status</span></td></tr>
+<tr><td>Panel web de papás</td><td><span class="mono">https://dinosaurium-ibm.vercel.app</span></td></tr>
+</table>
+
+<h2>2. Avance de las pruebas</h2>
+<table>
+<tr><th style="width:30%">Fase</th><th style="width:14%">Estado</th><th>Notas</th></tr>
+<tr><td>1. ESP32 + WiFi</td><td class="ok">Pasó</td><td>Programa subido desde la PC de Carlos; se conecta al WiFi con el portal "Dino-XXXX".</td></tr>
+<tr><td>2. Soldar pines</td><td class="ok">Pasó</td><td>Amplificador y micrófono soldados, sin puentes. Ver nota del amplificador en la sección 4.</td></tr>
+<tr><td>3. Bocina</td><td class="ok">Pasó</td><td>Suenan las tres notas al conectarse.</td></tr>
+<tr><td>4. Micrófono y botón (modo loro)</td><td class="next">Sigue</td><td>Ver sección 7.</td></tr>
+<tr><td>5. Sin conexión</td><td class="pending">Pendiente</td><td>Avisos de "sin conexión" y "en línea".</td></tr>
+<tr><td>6. Batería, cargador y elevador</td><td class="pending">Pendiente</td><td>Faltan 2 resistencias de 100 kΩ para medir la batería.</td></tr>
+<tr><td>7. Autonomía</td><td class="pending">Pendiente</td><td>Cuántas horas dura.</td></tr>
+<tr><td>8. Botón original de la panza</td><td class="pending">Pendiente</td><td></td></tr>
+<tr><td>9. Acomodo dentro del dino</td><td class="pending">Pendiente</td><td></td></tr>
+<tr><td>10. Versión soldada</td><td class="pending">Pendiente</td><td>Placa perforada y repetir pruebas.</td></tr>
+</table>
+
+<h2>3. Hardware</h2>
+<table>
+<tr><th style="width:30%">Pieza</th><th>Para qué</th></tr>
+<tr><td>ESP32-S3 DevKitC-1 <b>N16R8</b></td><td>El cerebro: WiFi, audio y lógica. 16 MB de flash y 8 MB de PSRAM (los GPIO 35 a 37 no se pueden usar). Dos USB-C: <b>UART/COM</b> (para subir y monitor) y USB. LED RGB en GPIO 48 (v1.1: 38).</td></tr>
+<tr><td>MAX98357A (morado)</td><td>Amplificador I2S para la bocina. Se compraron dos.</td></tr>
+<tr><td>INMP441 (redondo, negro)</td><td>Micrófono digital I2S.</td></tr>
+<tr><td>Bocina</td><td>Trae un conector blanco de 2 cables: rojo +, negro −.</td></tr>
+<tr><td>LiPo 3.7 V 1200 mAh</td><td>Batería (fase 6).</td></tr>
+<tr><td>TP4056 USB-C</td><td>Cargador de la batería. El cable amarillo (termistor) no se usa: se aísla.</td></tr>
+<tr><td>MT3608</td><td>Elevador a 5.0 V. <b>Se ajusta antes de conectarle algo.</b></td></tr>
+<tr><td>Interruptor, protoboard, jumpers</td><td>Encendido y pruebas.</td></tr>
+<tr><td><b>Falta comprar</b></td><td>2 resistencias de 100 kΩ, conector de batería compatible, adaptador USB-C a USB-A.</td></tr>
+</table>
+
+<h3>Pines (definidos en config.h, no cambiarlos sin avisar)</h3>
+<div class="cols">
+<div>
+<table>
+<tr><th>Amplificador</th><th>ESP32</th></tr>
+<tr><td>Vin</td><td>5V</td></tr>
+<tr><td>GND</td><td>GND</td></tr>
+<tr><td>LRC</td><td>GPIO 16</td></tr>
+<tr><td>BCLK</td><td>GPIO 15</td></tr>
+<tr><td>DIN</td><td>GPIO 7</td></tr>
+<tr><td>SD (apagado)</td><td>GPIO 17</td></tr>
+<tr><td>GAIN</td><td>sin conectar</td></tr>
+</table>
+</div>
+<div>
+<table>
+<tr><th>Micrófono</th><th>ESP32</th></tr>
+<tr><td>VDD</td><td><b>3V3 (nunca 5V)</b></td></tr>
+<tr><td>GND</td><td>GND</td></tr>
+<tr><td>L/R</td><td>GND</td></tr>
+<tr><td>SCK</td><td>GPIO 4</td></tr>
+<tr><td>WS</td><td>GPIO 5</td></tr>
+<tr><td>SD</td><td>GPIO 6</td></tr>
+</table>
+</div>
+<div>
+<table>
+<tr><th>Otros</th><th>ESP32</th></tr>
+<tr><td>Botón</td><td>GPIO 1 y GND</td></tr>
+<tr><td>Batería</td><td>GPIO 2 (divisor 100k/100k desde B+)</td></tr>
+<tr><td>LED RGB</td><td>GPIO 48</td></tr>
+<tr><td>Elevador 5V</td><td>pin 5V y Vin del amplificador</td></tr>
+</table>
+</div>
+</div>
+<p><b>Energía final:</b> LiPo → TP4056 (B+/B−) → OUT → interruptor → MT3608 (ajustado a 5.0 V) → pin 5V de la ESP32 y Vin del amplificador.</p>
+
+<h2>4. Cómo está armado hoy (protoboard)</h2>
+<ul>
+<li><b>ESP32 fuera de la protoboard</b> (es muy ancha). Se conecta con cables <b>macho-hembra</b>: la hembra en el pin de la ESP32, el macho en la protoboard.</li>
+<li><b>Amplificador:</b> los pines largos quedaron soldados <b>del mismo lado que la bornera verde</b>, por eso no entra normal en la protoboard. Está clavado en la <b>orilla</b>, con la bornera colgando por fuera (se dobló la tira de + y − de esa orilla). Funciona bien; no hay que desoldarlo.</li>
+<li><b>Bocina:</b> en la bornera verde del amplificador.</li>
+</ul>
+<table>
+<tr><th>Fila de la protoboard</th><th>Pin del amplificador</th><th>Color del cable</th><th>Pin de la ESP32</th></tr>
+<tr><td>15</td><td>LRC</td><td>naranja</td><td>16</td></tr>
+<tr><td>16</td><td>BCLK</td><td>blanco</td><td>15</td></tr>
+<tr><td>17</td><td>DIN</td><td>morado</td><td>7</td></tr>
+<tr><td>18</td><td>GAIN</td><td>sin cable</td><td>-</td></tr>
+<tr><td>19</td><td>SD</td><td>azul</td><td>17</td></tr>
+<tr><td>20</td><td>GND</td><td>café</td><td>GND</td></tr>
+<tr><td>21</td><td>Vin</td><td>rojo</td><td>5Vin</td></tr>
+</table>
+
+<h2 class="pb">5. Qué está programado</h2>
+<h3>Comportamiento</h3>
+<ol>
+<li><b>Al encender:</b> imprime <span class="mono">[dino] Dinosaurium iniciando</span>, LED azul y se conecta al WiFi guardado. Si no hay WiFi guardado, abre la red <b>"Dino-XXXX"</b> (portal en el celular, hasta 5 min). Al terminar suenan <b>tres notas que suben</b>.</li>
+<li><b>Cada 60 s</b> consulta <span class="mono">GET /status</span> de la API por HTTPS (en línea si responde <span class="mono">status: "ok"</span>) e imprime <span class="mono">[dino] API en línea, batería X%</span>. Solo suena cuando el estado <b>cambia</b>, nunca cada minuto.</li>
+<li><b>Batería:</b> la mide por GPIO 2. Con 20 % o menos avisa una sola vez y consulta cada 5 min para ahorrar. Sin divisor conectado marca <span class="mono">-1%</span> (normal por ahora).</li>
+<li><b>Modo loro:</b> mientras el botón está presionado graba (bip y LED rojo, hasta 10 s con PSRAM). Al soltar repite lo que oyó (LED verde). Presiones de menos de 0.3 s se ignoran. <b>El audio vive solo en RAM, se borra al terminar y nunca se guarda ni se envía.</b></li>
+<li><b>Borrar el WiFi:</b> mantener el botón presionado al encender (o al presionar RST) durante 5 s. Suena un tono que baja y vuelve a abrir el portal.</li>
+</ol>
+
+<h3>Sonidos</h3>
+<table>
+<tr><th style="width:28%">Sonido</th><th>Significa</th></tr>
+<tr><td>Tres notas que suben</td><td>Arrancó y ya pasó la conexión al WiFi.</td></tr>
+<tr><td>Agudo corto</td><td>La API volvió a estar en línea.</td></tr>
+<tr><td>Grave largo</td><td>Sin conexión (también si al arrancar ya no hay conexión).</td></tr>
+<tr><td>Dos tonos graves</td><td>Batería baja.</td></tr>
+<tr><td>Bip corto</td><td>Empieza a escuchar (modo loro).</td></tr>
+<tr><td>Tres notas que bajan</td><td>Se borró el WiFi guardado.</td></tr>
+</table>
+
+<h3>Archivos del programa</h3>
+<table>
+<tr><th style="width:36%">Archivo</th><th>Qué hace</th></tr>
+<tr><td><span class="mono">platformio.ini</span></td><td>Entornos: <b>dino-n16r8</b> (por defecto, la placa del dino, con PSRAM), <b>dino</b> (cualquier ESP32-S3) y <b>native</b> (pruebas en la computadora). espressif32 6.9.0, WiFiManager 2.0.17, ArduinoJson 7.2.1.</td></tr>
+<tr><td><span class="mono">include/config.h</span></td><td>Pines, URL de la API, tiempos, ganancia del micrófono.</td></tr>
+<tr><td><span class="mono">include/root_ca.h</span></td><td>Certificados raíz (GTS Root R1 e ISRG Root X1) para HTTPS con Vercel.</td></tr>
+<tr><td><span class="mono">src/main.cpp</span></td><td>Arranque, ciclo principal, LED, botón y modo loro.</td></tr>
+<tr><td><span class="mono">src/net.cpp</span></td><td>WiFi con portal (WiFiManager) y consulta a <span class="mono">/status</span>.</td></tr>
+<tr><td><span class="mono">src/audio.cpp</span></td><td>I2S: tonos, reproducción y grabación (I2S1 amplificador, I2S0 micrófono). Enciende el amplificador solo mientras suena.</td></tr>
+<tr><td><span class="mono">lib/dino_logic/</span></td><td>Lógica pura sin hardware: porcentaje de batería, cuándo sonar, intervalo de consulta, conversión del micrófono.</td></tr>
+<tr><td><span class="mono">test/test_logic/</span></td><td>6 pruebas automáticas de esa lógica (Unity).</td></tr>
+</table>
+
+<h2>6. Compilar, subir y ver el monitor (Windows)</h2>
+<ol>
+<li>VS Code con la extensión <b>PlatformIO IDE</b>, o PlatformIO por terminal.</li>
+<li>Conectar la ESP32 por el USB-C que dice <b>UART</b> (o COM). Ver el puerto en Administrador de dispositivos → Puertos (COM y LPT). Si sale desconocida, instalar el driver CP210x o CH340, según el chip USB de la placa.</li>
+<li>En la carpeta <span class="mono">firmware/</span>:</li>
+</ol>
+<pre>pio run -t upload          # compila y sube (entorno dino-n16r8)
+pio device monitor         # monitor serie a 115200
+pio test -e native         # pruebas de la lógica, sin placa</pre>
+<p>Si no sube: mantener <b>BOOT</b>, presionar y soltar <b>RST</b>, soltar BOOT y volver a intentar.</p>
+<p><b>Lo que debe salir en el monitor:</b></p>
+<pre>[dino] Dinosaurium iniciando
+[wifi] Conectado ...
+[dino] API en línea, batería -1%</pre>
+<p><b>Antes de hacer push</b> (lo pide <span class="mono">CLAUDE.md</span>): <span class="mono">cd firmware &amp;&amp; pio test -e native &amp;&amp; pio run -e dino-n16r8 &amp;&amp; pio run -e dino</span>, y <span class="mono">pytest</span> en <span class="mono">backend/</span>. GitHub Actions corre lo mismo en cada push.</p>
+
+<h2 class="pb">7. Siguiente paso: Fase 4 (micrófono y modo loro)</h2>
+<p>Con el USB desconectado. El amplificador y la bocina se quedan como están.</p>
+<ol>
+<li><b>Micrófono en la protoboard atravesando el canal del centro</b>, una tira de 3 pines de cada lado, para que cada pin quede en su propia fila. Lejos de las filas 15 a 21 (por ejemplo, cerca de la 40). El agujerito del micrófono queda hacia arriba y libre.</li>
+<li><b>6 cables macho-hembra</b> (macho en la fila del pin, hembra en la ESP32): VDD → <b>3V3</b>, GND → GND, L/R → GND, SCK → 4, WS → 5, SD → 6.</li>
+<li><b>Botón provisional:</b> un macho-hembra en GPIO 1 y otro en cualquier GND. Juntar las puntas macho es "presionar".</li>
+<li>Conectar el USB, RST, esperar las tres notas. Presionar: bip y LED rojo. Hablar a 20 cm durante 3 s. Soltar: LED verde y repite.</li>
+</ol>
+<p><b>Pasa si:</b> se entiende la voz repetida. Probar también una presión de menos de 0.3 s (no repite) y una de más de 10 s (corta a los 10 s).</p>
+<p><b>Si falla:</b> muy bajito → bajar <span class="mono">MIC_GAIN_SHIFT</span> de 14 a 13 o 12 en <span class="mono">config.h</span> y volver a subir. Saturado → 15. Solo ruido o silencio → revisar L/R a GND y los cables SCK, WS y SD.</p>
+
+<h2>8. Fases que siguen (resumen; detalle en PRUEBAS.md)</h2>
+<table>
+<tr><th style="width:24%">Fase</th><th>Qué hacer</th><th style="width:28%">Pasa si</th></tr>
+<tr><td>5. Sin conexión</td><td>Borrar WiFi (botón 5 s al RST), configurar con el hotspot del celular, apagarlo y prenderlo.</td><td>Un aviso por cada cambio, no cada minuto.</td></tr>
+<tr><td>6. Batería y elevador</td><td>Cargar LiPo con TP4056. Ajustar MT3608 a 5.0 V sin carga. Alimentar 5V y Vin. Divisor 100k/100k a GPIO 2.</td><td>Funciona solo con batería y el % tiene sentido (4.1 V ≈ 90 %).</td></tr>
+<tr><td>7. Autonomía</td><td>Batería llena, modo loro unas 5 veces por hora, anotar horas hasta el aviso.</td><td>Varias horas, nada se calienta.</td></tr>
+<tr><td>8. Botón original</td><td>Con continuidad, encontrar el par de cables del botón de la panza (de 6). Ese par va a GPIO 1 y GND.</td><td>Modo loro con el botón original.</td></tr>
+<tr><td>9. Acomodo</td><td>Medir huecos; ubicar batería, TP4056 accesible, interruptor y micrófono frente a un orificio.</td><td>Fotos y decisión de lugares.</td></tr>
+<tr><td>10. Versión soldada</td><td>Placa perforada, cable de silicón. Antes de la batería: sin continuidad entre 5V-GND y B+-B−.</td><td>Repetir fases 3 a 6, y 3 a 5 ya cerrado.</td></tr>
+</table>
+
+<h2>9. Reglas importantes</h2>
+<div class="box warn">
+<ul>
+<li><b>Micrófono a 3V3, nunca a 5V.</b> Revisar siempre 5V y GND antes de conectar el USB: es el único error que daña piezas.</li>
+<li>Conectar o mover cables <b>solo con el USB desconectado</b>.</li>
+<li>Desde la fase 6: <b>nunca conectar el USB de la ESP32 mientras esté encendida con batería</b>. Primero apagar el interruptor.</li>
+<li>Pulsera antiestática. Nada de unicel blanco ni la bolsa plateada debajo de la placa encendida.</li>
+<li>Soldar máximo 3 s por pin (el micrófono es sensible al calor).</li>
+</ul>
+</div>
+<div class="box">
+<ul>
+<li><b>El repositorio es público:</b> nunca subir contraseñas (ni la del WiFi), archivos <span class="mono">.env</span> ni datos reales de niños. Los datos de prueba son ficticios.</li>
+<li>La contraseña del WiFi la escribe una persona en el portal "Dino-XXXX"; no queda en el código.</li>
+<li><b>Coordinación:</b> Yazmin hace los push a <span class="mono">main</span> y actualiza <span class="mono">recovery.md</span>. Si cambias código, avísale o haz <span class="mono">git pull</span> antes para no chocar cambios. Anota los resultados en la tabla de <span class="mono">PRUEBAS.md</span>.</li>
+<li>No cambiar los pines de <span class="mono">config.h</span> sin avisar: ya están pensados para todas las fases (evitan pines de arranque, USB, memoria y serie).</li>
+</ul>
+</div>
+
+<h2>10. Problemas comunes</h2>
+<table>
+<tr><th style="width:34%">Síntoma</th><th>Qué revisar</th></tr>
+<tr><td>No suena nada</td><td>Bocina conectada a la bornera. LED azul fijo = falta WiFi (configurar "Dino-XXXX"). Cables BCLK, LRC, DIN y SD.</td></tr>
+<tr><td>No sube el programa</td><td>Puerto UART, cable de datos (no solo carga), driver, BOOT + RST.</td></tr>
+<tr><td>"API sin conexión"</td><td>WiFi de 2.4 GHz (la ESP32 no usa 5 GHz). La API responde en el navegador.</td></tr>
+<tr><td>El amplificador no entra en la protoboard</td><td>Normal en esta unidad: usar la orilla con la bornera por fuera.</td></tr>
+<tr><td>Batería -1%</td><td>Normal hasta poner el divisor de 100 kΩ (fase 6).</td></tr>
+</table>
+
+</body>
+</html>

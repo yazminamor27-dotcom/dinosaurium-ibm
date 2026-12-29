@@ -100,6 +100,7 @@ Todo se despliega solo al hacer push a `main` (y Vercel crea *previews* para cad
 - Pines: micrófono SCK 4, WS 5, SD 6; amplificador BCLK 15, LRC 16, DIN 7, SD 17; botón 1 (a GND); batería 2 (divisor 100k/100k).
 - Entornos: `dino-n16r8` (por defecto, la placa del dino: 16 MB flash + 8 MB PSRAM), `dino` (cualquier DevKitC-1 sin PSRAM), `native` (pruebas).
 - CI corre `pio test -e native`, `pio run -e dino-n16r8` y `pio run -e dino`.
+- **Traspaso para Carlos:** `docs/traspaso-hardware.pdf`.
 - **Plan de pruebas antes de producción:** `firmware/PRUEBAS.md` (protoboard primero, luego batería, luego dentro del dino).
 
 ## 5. Hardware elegido
@@ -191,3 +192,4 @@ Decisión (2026-12-28, recálculo de Carlos): se programa en **ESP32-S3** en lug
 | 2026-12-28 | Confirmado: el amplificador MAX98357A sí se compró (venía en otra bolsa). |
 | 2026-12-28 | ESP32-S3 confirmada como **N16R8**: entorno por defecto `dino-n16r8` (CI compila ambos). Plan de pruebas antes de producción en `firmware/PRUEBAS.md` (protoboard primero). |
 | 2026-12-28 | Pruebas: fases 1, 2 y 3 de `firmware/PRUEBAS.md` pasadas (WiFi, soldadura de pines del amplificador y micrófono, bocina suena). Sigue la fase 4 (micrófono y modo loro). |
+| 2026-12-28 | Documento de traspaso para Carlos (hardware, armado actual, qué está programado y cómo seguir): `docs/traspaso-hardware.pdf` (fuente `docs/traspaso-hardware.html`, se genera con Chrome en modo headless). |

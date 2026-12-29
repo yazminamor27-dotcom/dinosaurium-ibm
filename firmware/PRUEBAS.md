@@ -72,7 +72,7 @@ Orden: **protoboard primero, luego batería, luego dentro del dino.** Cada fase 
 
 ## Fase 2: Soldar pines (micrófono y amplificador)
 
-1. **MAX98357A:** suelda la tira de 7 pines con las patas largas hacia abajo.
+1. **MAX98357A:** suelda la tira de 7 pines con las patas largas hacia abajo, del lado **contrario** a la bornera verde de la bocina. Si quedan del mismo lado, la bornera choca con la protoboard (se puede usar igual en la orilla de la protoboard, con la bornera colgando por fuera).
 2. **INMP441:** suelda sus dos tiras de 3 pines con las patas hacia el lado contrario al agujerito del micrófono. El agujerito es por donde escucha y debe quedar libre.
 3. Truco para que queden rectos: mete los pines en la protoboard, pon la placa encima y suelda ahí.
 4. Revisa con lupa o con la cámara del celular que **ninguna soldadura toque a la de junto**.
@@ -95,7 +95,9 @@ Desconecta el USB antes de conectar cables.
 | SD | GPIO 17 |
 | GAIN | sin conectar |
 
-La bocina va a los tornillos verdes del amplificador: + y −. Antes, mide la bocina en ohms: debe dar unos 4 a 8 Ω.
+La bocina va a los tornillos verdes del amplificador: rojo al + y negro al −. Antes, mide la bocina en ohms: debe dar unos 4 a 8 Ω. Si la bocina trae un conector blanco pequeño, mete un cable macho-macho en cada agujerito o corta el conector y pela las puntas.
+
+Las tres notas suenan **después** de conectarse al WiFi; si el LED se queda azul, falta configurar la red "Dino-XXXX".
 
 1. Conecta el USB y presiona **RST**.
 2. Al terminar de conectarse al WiFi deben sonar **tres notas que suben**.
@@ -218,9 +220,9 @@ Esto sigue siendo un prototipo. Antes de que lo use un niño:
 
 | Fase | Fecha | ¿Pasó? | Notas |
 |---|---|---|---|
-| 1. ESP32 + WiFi | | | |
-| 2. Soldadura de pines | | | |
-| 3. Bocina | | | |
+| 1. ESP32 + WiFi | 2026-12-28 | Sí | Subido desde la PC de Carlos |
+| 2. Soldadura de pines | 2026-12-28 | Sí | Pines del amplificador quedaron del lado de la bornera; se usa en la orilla de la protoboard |
+| 3. Bocina | 2026-12-28 | Sí | Suenan las tres notas |
 | 4. Micrófono / modo loro | | | |
 | 5. Sin conexión | | | |
 | 6. Batería y elevador | | | |

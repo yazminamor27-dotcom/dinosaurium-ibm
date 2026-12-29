@@ -162,7 +162,7 @@ Decisión (2026-12-28, recálculo de Carlos): se programa en **ESP32-S3** en lug
 - [x] Programa del dispositivo (primero para Raspberry Pi, reescrito para ESP32-S3 en `firmware/`).
 - [ ] Definir qué hará la API para el dispositivo (endpoints de audio, mensajes, configuración).
 - [x] Publicar el backend (Vercel) y conectar el frontend publicado.
-- [ ] Seguir `firmware/PRUEBAS.md` (fases 1–10): protoboard, batería, autonomía, botón original, acomodo y versión soldada.
+- [ ] Seguir `firmware/PRUEBAS.md` (fases 1–3 listas; faltan 4–10): protoboard, batería, autonomía, botón original, acomodo y versión soldada.
 - [ ] Medir dónde cabe todo dentro del dino y pasar el circuito a la placa perforada.
 - [ ] Medir la autonomía real de la batería con la carga de trabajo final.
 - [ ] Decidir edad objetivo, nombre/personalidad del dino y proveedores de voz e IA.
@@ -190,3 +190,4 @@ Decisión (2026-12-28, recálculo de Carlos): se programa en **ESP32-S3** en lug
 | 2026-12-28 | Revisión del juguete original (CogniToys Dino con TI CC3200) y del hardware comprado. Recálculo de Carlos: el dino se programa en **ESP32-S3**. Nueva carpeta `firmware/` (PlatformIO): WiFi con portal, `/status` por HTTPS, sonidos en cambios, batería, botón con modo loro; pruebas nativas y compilación en CI. Se borra `device/` (Raspberry Pi). |
 | 2026-12-28 | Confirmado: el amplificador MAX98357A sí se compró (venía en otra bolsa). |
 | 2026-12-28 | ESP32-S3 confirmada como **N16R8**: entorno por defecto `dino-n16r8` (CI compila ambos). Plan de pruebas antes de producción en `firmware/PRUEBAS.md` (protoboard primero). |
+| 2026-12-28 | Pruebas: fases 1, 2 y 3 de `firmware/PRUEBAS.md` pasadas (WiFi, soldadura de pines del amplificador y micrófono, bocina suena). Sigue la fase 4 (micrófono y modo loro). |

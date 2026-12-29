@@ -3,7 +3,7 @@
 > Documento de contexto para retomar el proyecto en cualquier momento (personas o IA).
 > **Regla:** se actualiza cada vez que el proyecto avanza. Agrega una entrada en la *Bitácora* y ajusta las secciones afectadas.
 
-Última actualización: 2026-12-28
+Última actualización: 2026-12-29
 
 ---
 
@@ -101,6 +101,7 @@ Todo se despliega solo al hacer push a `main` (y Vercel crea *previews* para cad
 - Entornos: `dino-n16r8` (por defecto, la placa del dino: 16 MB flash + 8 MB PSRAM), `dino` (cualquier DevKitC-1 sin PSRAM), `native` (pruebas).
 - CI corre `pio test -e native`, `pio run -e dino-n16r8` y `pio run -e dino`.
 - **Traspaso para Carlos:** `docs/traspaso-hardware.pdf`.
+- **Handoff para otro agente:** `docs/handoff-agente.md`.
 - **Plan de pruebas antes de producción:** `firmware/PRUEBAS.md` (protoboard primero, luego batería, luego dentro del dino).
 
 ## 5. Hardware elegido
@@ -193,3 +194,4 @@ Decisión (2026-12-28, recálculo de Carlos): se programa en **ESP32-S3** en lug
 | 2026-12-28 | ESP32-S3 confirmada como **N16R8**: entorno por defecto `dino-n16r8` (CI compila ambos). Plan de pruebas antes de producción en `firmware/PRUEBAS.md` (protoboard primero). |
 | 2026-12-28 | Pruebas: fases 1, 2 y 3 de `firmware/PRUEBAS.md` pasadas (WiFi, soldadura de pines del amplificador y micrófono, bocina suena). Sigue la fase 4 (micrófono y modo loro). |
 | 2026-12-28 | Documento de traspaso para Carlos (hardware, armado actual, qué está programado y cómo seguir): `docs/traspaso-hardware.pdf` (fuente `docs/traspaso-hardware.html`, se genera con Chrome en modo headless). |
+| 2026-12-29 | `docs/handoff-agente.md`: contexto para que otro agente continúe (hardware, firmware, estado de pruebas, reglas). |
